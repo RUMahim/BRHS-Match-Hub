@@ -1,7 +1,7 @@
 {
-  "name": "BRHS Football Festival",
-  "short_name": "BRHS Portal",
-  "description": "EX BRHSIAN Football Festival – Season 03 Match Portal",
+  "name": "Match Hub",
+  "short_name": "Match Hub",
+  "description": "Football Tournament Match Portal",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,34 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-<defs>
+  <defs>
     <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F5D77A"/>
-      <stop offset="50%" stop-color="#C9A227"/>
-      <stop offset="100%" stop-color="#8A6A12"/>
-    </linearGradient>
-    <linearGradient id="shield" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#232713"/>
-      <stop offset="100%" stop-color="#121009"/>
+      <stop offset="0%" stop-color="#E3BE4E"/>
+      <stop offset="100%" stop-color="#B8911F"/>
     </linearGradient>
   </defs>
-  <rect width="1024" height="1024" fill="#0a0a08"/>
-  <g transform="translate(41,41) scale(0.92)">
-  <polygon points="232,110 792,110 792,470 660,760 512,914 364,760 232,470" fill="url(#shield)" stroke="url(#gold)" stroke-width="14" stroke-linejoin="round"/>
-  <polygon points="272,150 752,150 752,460 640,720 512,855 384,720 272,460" fill="none" stroke="#786428" stroke-width="5" stroke-linejoin="round"/>
-  <line x1="232" y1="110" x2="792" y2="110" stroke="#F5D77A" stroke-width="8"/>
-  <text x="522" y="312" font-family="Arial, Helvetica, sans-serif" font-size="118" font-weight="900" fill="#F5D77A" text-anchor="middle" letter-spacing="20">BRHS</text>
-  <line x1="372" y1="352" x2="478" y2="352" stroke="#C9A227" stroke-width="5"/>
-  <line x1="546" y1="352" x2="652" y2="352" stroke="#C9A227" stroke-width="5"/>
-  <polygon points="512,334 530,352 512,370 494,352" fill="#C9A227"/>
-  <circle cx="512" cy="545" r="148" fill="#121009" stroke="#C9A227" stroke-width="9"/>
-  <g stroke="#C9A227" stroke-width="7" stroke-linecap="round">
-<line x1="512.0" y1="482.8" x2="512.0" y2="400.0"/>
-<line x1="571.1" y1="525.8" x2="649.9" y2="500.2"/>
-<line x1="548.5" y1="595.3" x2="597.3" y2="662.3"/>
-<line x1="475.5" y1="595.3" x2="426.7" y2="662.3"/>
-<line x1="452.9" y1="525.8" x2="374.1" y2="500.2"/>
+  <rect width="1024" height="1024" fill="url(#gold)"/>
+  <path d="M 340 330 A 185 185 0 1 0 340 700" fill="none" stroke="#0F0D05" stroke-width="46"/>
+  <path d="M 684 330 A 185 185 0 1 1 684 700" fill="none" stroke="#0F0D05" stroke-width="46"/>
+  <polygon points="312,270 712,270 672,640 580,720 444,720 352,640" fill="#0F0D05"/>
+  <rect x="312" y="270" width="400" height="60" fill="#231E0F"/>
+  <circle cx="512" cy="485" r="105" fill="#F5F0DC" stroke="#0F0D05" stroke-width="10"/>
+  <g stroke="#0F0D05" stroke-width="8" stroke-linecap="round">
+    <line x1="512.0" y1="440.9" x2="512.0" y2="382.1"/>
+    <line x1="553.9" y1="471.4" x2="609.9" y2="453.2"/>
+    <line x1="537.9" y1="520.7" x2="572.5" y2="568.2"/>
+    <line x1="486.1" y1="520.7" x2="451.5" y2="568.2"/>
+    <line x1="470.1" y1="471.4" x2="414.1" y2="453.2"/>
   </g>
-  <polygon points="512.0,482.8 571.1,525.8 548.5,595.3 475.5,595.3 452.9,525.8" fill="url(#gold)"/>
-  <rect x="222" y="738" width="580" height="90" rx="24" fill="url(#gold)" stroke="#F5D77A" stroke-width="4"/>
-  <text x="516" y="806" font-family="Arial, Helvetica, sans-serif" font-size="60" font-weight="900" fill="#0F0D05" text-anchor="middle" letter-spacing="8">MATCH HUB</text>
-  </g>
+  <polygon points="512.0,440.9 553.9,471.4 537.9,520.7 486.1,520.7 470.1,471.4" fill="#0F0D05"/>
+  <rect x="472" y="710" width="80" height="90" fill="#0F0D05"/>
+  <rect x="372" y="800" width="280" height="75" rx="28" fill="#0F0D05"/>
 </svg>
