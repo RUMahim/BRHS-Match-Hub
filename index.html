@@ -2892,6 +2892,9 @@
             h1,h2,h3,.tm,.s,.stg,.bk-team-score,.sq-stat-item b,.sheet h2,.bk-champ-name{font-family:"Playfair Display",Georgia,serif!important}
             .vt-btn,.fl button,.sb,.batch-select{font-family:Manrope,system-ui,sans-serif;font-weight:800;text-transform:none;letter-spacing:.01em}
             .sb{border-radius:999px}
+
+            /* Match note readable (2026-12-09) */
+            .m-note{color:#7A5C0E!important;background:#FBF6E9;border:1px dashed #D8C48F}
         </style>
     </head>
     <body>
@@ -4191,7 +4194,7 @@
                         + '</div>';
                 }
                 const motmLabel = isEf ? '★ MVP / GAMER OF THE MATCH <b>' : '★ MAN OF THE MATCH <b>';
-                return '<div id="m' + n + '" data-match="' + n + '" class="m' + (sh ? '' : ' up') + (ht ? ' ht' : lv ? ' lv' : '') + '"><div class="top"><span>#' + mNumStr + ' · ' + evTag + stgStr + (ht ? '<span class="tag ht">⏸ HALF TIME</span>' : lv ? '<span class="tag lvt">● LIVE' + (r.lm ? ' ' + esc(r.lm) : '') + '</span>' : d ? '<span class="tag ft">FULL TIME</span>' : '') + (nx ? '<span class="nx">NEXT</span>' : '') + '</span><span>' + f[3] + (f[4] ? ' · ' + f[4] : '') + '</span></div>' + '<div class="sc"><div class="tm">' + esc(a) + '</div><div class="s">' + (sh ? '<span class="' + (winA ? 'win' : '') + '">' + r.sa + '</span><i>–</i><span class="' + (winB ? 'win' : '') + '">' + r.sb + '</span>' : '<em>VS</em>') + '</div><div class="tm">' + esc(b) + '</div></div>' + (sh ? '<div class="gl"><div>' + gl(r.ga, r.aa) + '</div><div>' + gl(r.gb, r.ab) + '</div></div>' + cds(r) + (r.sa == r.sb && w ? '<div class="pen">Won on penalties: ' + esc(w) + (r.ps ? ' (' + esc(r.ps) + ')' : '') + '</div>' : '') + (r.mo ? '<div class="mo">' + motmLabel + esc(r.mo) + '</b></div>' : '') + ((r && r.nt) ? '<div class="m-note">📝 ' + esc(r.nt) + '</div>' : '') : ((r && r.nt) ? '<div class="m-note">📝 ' + esc(r.nt) + '</div>' : '')) + (roomCodeHtml ? roomCodeHtml : '') + (sh ? '<button class="sb" data-s="' + n + '">↗ SHARE</button>' : '') + (ADMIN ? (
+                return '<div id="m' + n + '" data-match="' + n + '" class="m' + (sh ? '' : ' up') + (ht ? ' ht' : lv ? ' lv' : '') + '"><div class="top"><span>#' + mNumStr + ' · ' + evTag + stgStr + (ht ? '<span class="tag ht">⏸ HALF TIME</span>' : lv ? '<span class="tag lvt">● LIVE' + (r.lm ? ' ' + esc(r.lm) : '') + '</span>' : d ? '<span class="tag ft">FULL TIME</span>' : '') + (nx ? '<span class="nx">NEXT</span>' : '') + '</span><span>' + f[3] + (f[4] ? ' · ' + f[4] : '') + '</span></div>' + '<div class="sc"><div class="tm">' + esc(a) + '</div><div class="s">' + (sh ? '<span class="' + (winA ? 'win' : '') + '">' + r.sa + '</span><i>–</i><span class="' + (winB ? 'win' : '') + '">' + r.sb + '</span>' : '<em>VS</em>') + '</div><div class="tm">' + esc(b) + '</div></div>' + (sh ? '<div class="gl"><div>' + gl(r.ga, r.aa) + '</div><div>' + gl(r.gb, r.ab) + '</div></div>' + cds(r) + (r.sa == r.sb && w ? '<div class="pen">Won on penalties: ' + esc(w) + (r.ps ? ' (' + esc(r.ps) + ')' : '') + '</div>' : '') + (r.mo ? '<div class="mo">' + motmLabel + esc(r.mo) + '</b></div>' : '') + ((r && r.nt) ? '<div class="m-note">' + esc(r.nt) + '</div>' : '') : ((r && r.nt) ? '<div class="m-note">' + esc(r.nt) + '</div>' : '')) + (roomCodeHtml ? roomCodeHtml : '') + (sh ? '<button class="sb" data-s="' + n + '">Share</button>' : '') + (ADMIN ? (
                     CURRENT_TID === 'friendlies'
                         ? '<div style="display:flex;gap:6px;margin-top:10px">'
                             + '<button class="eb" data-n="' + n + '" style="flex:1">' + (lv ? '✎ UPDATE LIVE SCORE' : d ? '✎ EDIT RESULT' : '+ ENTER RESULT') + '</button>'
@@ -5514,7 +5517,7 @@ function renderBracket() {
                     toast('Could not share this match', false)
                 } finally {
                     shareMatch.busy = false;
-                    if (sbtn) { sbtn.disabled = false; sbtn.textContent = '↗ SHARE' }
+                    if (sbtn) { sbtn.disabled = false; sbtn.textContent = 'Share' }
                 }
             }
             async function shareTable() {
