@@ -2860,6 +2860,22 @@
             .sq-player-row:hover{background:#FBF6E9!important}
             .sq-badge{color:#7A5C0E}
             .sq-card h3,.sq-team-name{color:var(--txt)}
+
+            /* Menu bar polish (2026-12-09) */
+            nav button{font-family:Manrope,system-ui,sans-serif;font-weight:800;letter-spacing:.01em;text-transform:none}
+            nav button::before{margin-right:6px;font-size:13px}
+            nav button[data-t="m"]::before{content:"📅"}
+            nav button[data-t="s"]::before{content:"🏆"}
+            nav button[data-t="t"]::before{content:"📊"}
+            nav button[data-t="c"]::before{content:"🟨"}
+            nav button[data-t="o"]::before{content:"⭐"}
+            nav button[data-t="q"]::before{content:"👥"}
+            @media(max-width:720px){
+              nav{border-radius:22px;padding:6px 4px;background:rgba(33,29,20,.97)}
+              nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:800;color:#CFC4A6;border-radius:16px;min-height:52px;padding:4px 2px}
+              nav button::before{margin:0;font-size:17px;line-height:1}
+              nav button.on{background:rgba(245,215,122,.16);color:#F5D77A;box-shadow:none}
+            }
         </style>
     </head>
     <body>
