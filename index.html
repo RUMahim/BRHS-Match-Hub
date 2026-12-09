@@ -2886,6 +2886,12 @@
 
             /* Event guide banner removed (2026-12-09) */
             .event-guide-banner{display:none!important}
+
+            /* Professional polish 1-4 (2026-12-09): two fonts, calmer labels */
+            body{font-family:Manrope,system-ui,sans-serif}
+            h1,h2,h3,.tm,.s,.stg,.bk-team-score,.sq-stat-item b,.sheet h2,.bk-champ-name{font-family:"Playfair Display",Georgia,serif!important}
+            .vt-btn,.fl button,.sb,.batch-select{font-family:Manrope,system-ui,sans-serif;font-weight:800;text-transform:none;letter-spacing:.01em}
+            .sb{border-radius:999px}
         </style>
     </head>
     <body>
@@ -3026,27 +3032,27 @@
             <section id="m">
                 <div id="eventGuideBanner" class="event-guide-banner" style="display:none"></div>
                 <div class="vt-bar" id="viewToggle">
-                    <button type="button" class="vt-btn on" data-v="list">📋 LIST VIEW</button>
-                    <button type="button" class="vt-btn" data-v="bracket">🏆 BRACKET</button>
+                    <button type="button" class="vt-btn on" data-v="list">List view</button>
+                    <button type="button" class="vt-btn" data-v="bracket">Bracket</button>
                 </div>
                 <div id="friendlyBar" style="display:none;background:linear-gradient(135deg,rgba(201,162,39,.12),rgba(20,17,10,.95));border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:12px 14px;margin-bottom:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
                     <div>
-                        <div style="font:800 12px Montserrat;color:var(--gold);text-transform:uppercase;letter-spacing:.08em">🤝 FRIENDLY & EXHIBITION HUB</div>
+                        <div style="font:800 12px Montserrat;color:var(--gold);text-transform:uppercase;letter-spacing:.08em">Friendly & exhibition matches</div>
                         <div style="font-size:11px;color:var(--mut);margin-top:2px">Single exhibition, practice & derby matches between batches or outside teams</div>
                     </div>
                     <button type="button" class="btn" id="btnOpenAddFriendly" style="padding:7px 14px;font-size:11px;white-space:nowrap;display:none">➕ Add Friendly Match</button>
                 </div>
                 <div id="listControls">
                     <div class="fl" id="fl">
-                        <button data-f="all" class="on">ALL</button>
-                        <button data-f="G">GROUP</button>
-                        <button data-f="Q">QUARTER</button>
-                        <button data-f="S">SEMI</button>
-                        <button data-f="F">FINAL</button>
+                        <button data-f="all" class="on">All</button>
+                        <button data-f="G">Group</button>
+                        <button data-f="Q">Quarter</button>
+                        <button data-f="S">Semi</button>
+                        <button data-f="F">Final</button>
                     </div>
                     <div class="bf-bar">
                         <select id="batchFlt" class="batch-select" aria-label="Filter by batch">
-                            <option value="all">🔍 ALL BATCHES (সব ব্যাচ)</option>
+                            <option value="all">All batches</option>
                         </select>
                     </div>
                 </div>
@@ -4466,7 +4472,7 @@ function renderBracket() {
                 if (allBatches.length > 0) {
                     html += '<div class="bf-bar" style="margin:8px 0 14px">'
                         + '<select id="sqBatchFlt" class="batch-select" aria-label="Filter squad by team">'
-                        + '<option value="all">' + (isFriendlyMode ? '🔍 ALL TEAMS (সকল দল)' : (isEf ? '🔍 ALL GAMERS (সকল গেমার)' : '🔍 ALL BATCHES (সব ব্যাচ)')) + '</option>'
+                        + '<option value="all">' + (isFriendlyMode ? 'All teams' : (isEf ? 'All gamers' : 'All batches')) + '</option>'
                         + allBatches.map(b => '<option value="' + esc(b) + '"' + (sqBatchFlt === b ? ' selected' : '') + '>'
                             + (isFriendlyMode ? esc(teamDisp(b)) : isEf ? ('🎮 ' + esc(teamDisp(b)) + (batchGroup[b] ? ' (Group ' + batchGroup[b] + ')' : '')) : ('BRHS BATCH ' + esc(b) + ' (Group ' + (batchGroup[b] || '?') + ')'))
                             + '</option>').join('')
@@ -4692,7 +4698,7 @@ function renderBracket() {
                             ? [...new Set(FX.flatMap(f => [f[1], f[2]]).filter(Boolean))]
                             : [...new Set(Object.values(G).flat())]
                         ).sort((a,b) => a.localeCompare(b));
-                        sel.innerHTML = '<option value="all">' + (isFriendlyMode ? '🔍 ALL TEAMS (সকল দল)' : '🔍 ALL BATCHES (সব ব্যাচ)') + '</option>'
+                        sel.innerHTML = '<option value="all">' + (isFriendlyMode ? 'All teams' : 'All batches') + '</option>'
                             + allB.map(b => '<option value="' + esc(b) + '">' + esc(teamDisp(b)) + '</option>').join('');
                         sel.value = curSel;
                     }
@@ -4771,17 +4777,17 @@ function renderBracket() {
                 if (statsTab === 'goals') {
                     sHtml += L.length 
                         ? L.map( (p, i) => '<div class="row' + (i == 0 ? ' boot' : '') + '"><div class="rk">' + (i + 1) + '</div><div><b style="text-transform:uppercase">' + esc(p.n) + '</b>' + (i == 0 ? '<span class="tag">GOLDEN BOOT</span>' : '') + '<small>' + esc(p.t) + (p.a ? ' · 🎯 ' + p.a + (p.a > 1 ? ' assists' : ' assist') : '') + '</small><div class="bar"><i style="width:' + Math.round(p.g / mx * 100) + '%"></i></div></div><div class="g">' + p.g + '</div></div>').join('') 
-                            + '<button class="sb" id="shareScorersBtn" style="margin-top:14px;background:#FBF6E9;border:1px solid #C9A227;color:var(--gold);padding:12px;font-size:13px;width:100%">↗ SHARE TOP SCORERS POSTER</button>'
+                            + '<button class="sb" id="shareScorersBtn" style="margin-top:14px;background:#FBF6E9;border:1px solid #C9A227;color:var(--gold);padding:12px;font-size:13px;width:100%">Share top scorers poster</button>'
                         : '<div class="empty">No goals recorded yet.</div>';
                 } else if (statsTab === 'assists') {
                     sHtml += LA.length 
                         ? LA.map( (p, i) => '<div class="row' + (i == 0 ? ' boot' : '') + '" style="' + (i == 0 ? 'border-color:rgba(132,204,22,.45);background:linear-gradient(165deg,rgba(20,28,10,.94),rgba(10,14,6,.98))' : '') + '"><div class="rk" style="' + (i == 0 ? 'color:#a3e635' : '') + '">' + (i + 1) + '</div><div><b style="text-transform:uppercase">' + esc(p.n) + '</b>' + (i == 0 ? '<span class="tag" style="background:linear-gradient(180deg,#a3e635,#65a30d);color:#0a1a04">TOP PLAYMAKER</span>' : '') + '<small>' + esc(p.t) + (p.g ? ' · ⚽ ' + p.g + (p.g > 1 ? ' goals' : ' goal') : '') + '</small><div class="bar"><i style="width:' + Math.round(p.a / mxA * 100) + '%;background:linear-gradient(90deg,#a3e635,#65a30d)"></i></div></div><div class="g" style="color:#a3e635;border-color:rgba(132,204,22,.35)">' + p.a + '</div></div>').join('') 
-                            + '<button class="sb" id="shareAssistsBtn" style="margin-top:14px;background:#10160a;border:1px solid #65a30d;color:#a3e635;padding:12px;font-size:13px;width:100%">↗ SHARE TOP ASSISTS POSTER</button>'
+                            + '<button class="sb" id="shareAssistsBtn" style="margin-top:14px;background:#FBF6E9;border:1px solid #C9A227;color:var(--gold);padding:12px;font-size:13px;width:100%">Share top assists poster</button>'
                         : '<div class="empty">No assists recorded yet.</div>';
                 } else {
                     sHtml += CSList.length 
                         ? CSList.map( (p, i) => '<div class="row' + (i == 0 && p.cs > 0 ? ' boot' : '') + '" style="' + (i == 0 && p.cs > 0 ? 'border-color:rgba(56,189,248,.45);background:linear-gradient(165deg,rgba(8,24,36,.94),rgba(4,14,22,.98))' : '') + '"><div class="rk" style="' + (i == 0 && p.cs > 0 ? 'color:#38bdf8' : '') + '">' + (i + 1) + '</div><div><b style="text-transform:uppercase">BRHS ' + esc(p.b) + '</b>' + (i == 0 && p.cs > 0 ? '<span class="tag" style="background:linear-gradient(180deg,#38bdf8,#0284c7);color:#03141f">MOST CLEAN SHEETS</span>' : '') + '<small>' + p.cs + (p.cs === 1 ? ' clean sheet' : ' clean sheets') + ' · ' + p.ga + ' goals conceded (' + p.played + (p.played === 1 ? ' match' : ' matches') + ')</small><div class="bar"><i style="width:' + Math.round(p.cs / mxCS * 100) + '%;background:linear-gradient(90deg,#38bdf8,#0284c7)"></i></div></div><div class="g" style="color:#38bdf8;border-color:rgba(56,189,248,.35)">' + p.cs + '</div></div>').join('') 
-                            + '<button class="sb" id="shareCleanSheetsBtn" style="margin-top:14px;background:#06131c;border:1px solid #0284c7;color:#38bdf8;padding:12px;font-size:13px;width:100%">↗ SHARE CLEAN SHEETS POSTER</button>'
+                            + '<button class="sb" id="shareCleanSheetsBtn" style="margin-top:14px;background:#FBF6E9;border:1px solid #C9A227;color:var(--gold);padding:12px;font-size:13px;width:100%">Share clean sheets poster</button>'
                         : '<div class="empty">No clean sheets recorded yet. (Teams with 0 goals conceded will be ranked here)</div>';
                 }
                 $('s').innerHTML = sHtml;
@@ -4853,7 +4859,7 @@ function renderBracket() {
                     }
                     );
                     t += '<p class="note"><span class="q-badge" style="margin-left:0;margin-right:4px">Q</span> Top 2 of each group qualify for the quarter finals. Win 3, draw 1. Ties: goal difference, then goals scored, followed by a tiebreaker penalty shootout.</p>';
-                    t += '<button class="sb" id="shareTableBtn" style="margin-top:14px;background:#FBF6E9;border:1px solid #C9A227;color:var(--gold);padding:12px;font-size:13px">↗ SHARE POINTS TABLE POSTER</button>'
+                    t += '<button class="sb" id="shareTableBtn" style="margin-top:14px;background:#FBF6E9;border:1px solid #C9A227;color:var(--gold);padding:12px;font-size:13px">Share points table poster</button>'
                         + (ADMIN ? '<form id="gf"><div class="stg" style="margin:0">Group setup</div><p class="note" style="margin:0">Groups are assumed from the fixture order. Edit if they are different (batch numbers, comma separated).</p>' + Object.keys(G).map(g => '<label>Group ' + g + '<input name="g' + g + '" value="' + esc(G[g].join(', ')) + '"></label>').join('') + '<button class="btn" type="submit">SAVE GROUPS</button></form>'
                         + '<div style="margin-top:18px;background:#FFFFFF;border:1px dashed #C9A227;border-radius:10px;padding:14px">'
                         + '<div style="font:800 12px Montserrat;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px">💾 DATA BACKUP & RESTORE (ADMIN ONLY)</div>'
@@ -5731,7 +5737,7 @@ function renderBracket() {
                     toast('Could not share table', false);
                 } finally {
                     shareTable.busy = false;
-                    if (btn) { btn.disabled = false; btn.textContent = '↗ SHARE POINTS TABLE (ছবি ডাউনলোড / শেয়ার)'; }
+                    if (btn) { btn.disabled = false; btn.textContent = 'Share points table poster'; }
                 }
             }
             async function shareScorers() {
@@ -5932,7 +5938,7 @@ function renderBracket() {
                     toast('Could not share top scorers', false);
                 } finally {
                     shareScorers.busy = false;
-                    if (btn) { btn.disabled = false; btn.textContent = '↗ SHARE TOP SCORERS POSTER'; }
+                    if (btn) { btn.disabled = false; btn.textContent = 'Share top scorers poster'; }
                 }
             }
                         async function shareAssists() {
@@ -6130,7 +6136,7 @@ function renderBracket() {
                 } finally {
                     shareAssists.busy = false;
                     const btn2 = $('shareAssistsBtn');
-                    if (btn2) { btn2.disabled = false; btn2.textContent = '↗ SHARE TOP ASSISTS POSTER'; }
+                    if (btn2) { btn2.disabled = false; btn2.textContent = 'Share top assists poster'; }
                 }
             }
 
@@ -6349,7 +6355,7 @@ function renderBracket() {
                 } finally {
                     shareCleanSheets.busy = false;
                     const btn3 = $('shareCleanSheetsBtn');
-                    if (btn3) { btn3.disabled = false; btn3.textContent = '↗ SHARE CLEAN SHEETS POSTER'; }
+                    if (btn3) { btn3.disabled = false; btn3.textContent = 'Share clean sheets poster'; }
                 }
             }
 
@@ -6715,7 +6721,7 @@ function openEdit(n) {
                 );
                 const pv = snap();
                 G = g;
-                if ($('batchFlt')) $('batchFlt').innerHTML = '<option value="all">🔍 ALL BATCHES (সব ব্যাচ)</option>';
+                if ($('batchFlt')) $('batchFlt').innerHTML = '<option value="all">All batches</option>';
                 render();
                 persistChange({ groups: g }, pv)
             }
@@ -7596,7 +7602,7 @@ function hdr() {
 
                 updateTournamentHeader();
                 renderAnnc();
-                if ($('batchFlt')) $('batchFlt').innerHTML = '<option value="all">' + (tid === 'friendlies' ? '🔍 ALL TEAMS (সকল দল)' : '🔍 ALL BATCHES (সব ব্যাচ)') + '</option>';
+                if ($('batchFlt')) $('batchFlt').innerHTML = '<option value="all">' + (tid === 'friendlies' ? 'All teams' : 'All batches') + '</option>';
                 render();
                 hdr();
 
@@ -7744,7 +7750,7 @@ function hdr() {
                     }
                     updateTournamentHeader();
                     renderAnnc();
-                    if ($('batchFlt')) $('batchFlt').innerHTML = '<option value="all">' + (tid === 'friendlies' ? '🔍 ALL TEAMS (সকল দল)' : '🔍 ALL BATCHES (সব ব্যাচ)') + '</option>';
+                    if ($('batchFlt')) $('batchFlt').innerHTML = '<option value="all">' + (tid === 'friendlies' ? 'All teams' : 'All batches') + '</option>';
                     checkScoreChanges(R);
                     render();
                     hdr();
