@@ -2876,6 +2876,13 @@
               nav button::before{margin:0;font-size:17px;line-height:1}
               nav button.on{background:rgba(245,215,122,.16);color:#F5D77A;box-shadow:none}
             }
+
+            /* Filter pill text fits (2026-12-09) */
+            .fl{gap:6px}
+            .fl button{white-space:nowrap;overflow:hidden;text-overflow:clip}
+            @media(max-width:720px){
+              .fl button{font-size:10px;letter-spacing:0;padding:0 2px}
+            }
         </style>
     </head>
     <body>
