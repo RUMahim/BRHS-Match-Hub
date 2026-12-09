@@ -2852,6 +2852,14 @@
               .hero-trophy{width:66px}
               .hero-eyebrow,.hero-title,.hero-champ{max-width:calc(100% - 104px)}
             }
+
+            /* Squad list colours (2026-12-09) */
+            .sq-player-name{color:var(--txt)!important}
+            .sq-stat-item b{color:var(--txt)!important}
+            .sq-stat-item span{color:#5F5747}
+            .sq-player-row:hover{background:#FBF6E9!important}
+            .sq-badge{color:#7A5C0E}
+            .sq-card h3,.sq-team-name{color:var(--txt)}
         </style>
     </head>
     <body>
@@ -4501,9 +4509,9 @@ function renderBracket() {
                             const badges = getPlayerBadges(batch, p);
                             let bHtml = '';
                             if (badges.goals) bHtml += '<span class="sq-badge">⚽ ' + badges.goals + '</span>';
-                            if (badges.assists) bHtml += '<span class="sq-badge" style="border-color:#3a4b1f;color:#c0ea7d">🎯 ' + badges.assists + '</span>';
+                            if (badges.assists) bHtml += '<span class="sq-badge" style="border-color:#B9D18A;color:#3F6212">🎯 ' + badges.assists + '</span>';
                             if (badges.yellows) bHtml += '<span class="sq-badge">🟨 ' + badges.yellows + '</span>';
-                            if (badges.reds) bHtml += '<span class="sq-badge" style="border-color:#6b1f1f;background:#2a0d0d;color:#ffd7d7">🟥 ' + badges.reds + '</span>';
+                            if (badges.reds) bHtml += '<span class="sq-badge" style="border-color:#E5A3A3;background:#FFF5F5;color:#B91C1C">🟥 ' + badges.reds + '</span>';
                             if (badges.motm) bHtml += '<span class="sq-badge" style="border-color:#5a4716">★ ' + badges.motm + '</span>';
 
                             html += '<div class="sq-player-row">'
