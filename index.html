@@ -4585,10 +4585,12 @@ function renderBracket() {
                     const runner = winner === nm(finalIdx, 'a') ? nm(finalIdx, 'b') : nm(finalIdx, 'a');
                     title.textContent = 'The Champion';
                     champ.textContent = winner;
-                    sub.textContent = 'Grand Final  •  ' + nm(finalIdx, 'a') + ' ' + r.sa + '–' + r.sb + ' ' + nm(finalIdx, 'b') + (runner ? '  •  Runner-up: ' + runner : '');
+                    sub.textContent = '';
+                    sub.style.display = 'none';
                 } else {
                     title.textContent = 'Match Hub';
                     champ.textContent = TOURNAMENT_SHORT || 'Tournament';
+                    sub.style.display = '';
                     sub.textContent = played + '/' + FX.length + ' matches played  •  ' + goals + ' goals  •  Live scores, fixtures and standings in one place.';
                 }
                 const art = $('heroArt');
