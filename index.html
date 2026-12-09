@@ -2751,6 +2751,43 @@
               nav{overflow-x:auto}
               nav button{flex:1 0 auto;min-width:64px;font-size:9px;letter-spacing:.02em;padding:0 6px}
             }
+
+            /* ===== Readability fixes (2026-12-09) ===== */
+            header{position:relative}
+            .tdm-title{font-size:12px;color:var(--gold)}
+            .tdm-sub{font-size:12.5px;color:#5F5747}
+            .tdm-item{background:#FBF6E9;border:1px solid var(--line);padding:12px}
+            .tdm-item.active{background:#F3E8C8;border-color:var(--gold2)}
+            .tdm-item-name{color:var(--txt);font:800 14px Manrope,sans-serif;white-space:normal;overflow:visible}
+            .tdm-item.active .tdm-item-name{color:#7A5C0E}
+            .tdm-item-desc{font-size:12.5px;color:#5F5747;line-height:1.45}
+            .tdm-tag{font-size:9.5px;padding:2px 7px}
+            .tdm-tag.arch{background:#EDE4CC;color:#5F5747;border:1px solid var(--line)}
+            .tdm-item-status{color:#7A5C0E;font-size:11.5px}
+            .top{font-size:11px;letter-spacing:.08em;color:#5F5747}
+            .gl{color:#4A4436;font-size:12.5px}
+            .s{background:#FBF6E9;border-color:var(--line)}
+            .row small,.note,.updt,.adm{color:#5F5747}
+            @media(max-width:720px){
+              h1{font-size:25px}
+              .sub{letter-spacing:.16em;font-size:10.5px}
+              .tourn-picker-container{position:static}
+              .tourn-dropdown-menu{left:0;right:0;width:auto;max-width:none}
+              .hero{padding:26px 20px 22px;border-radius:26px}
+              .hero-eyebrow{font-size:10.5px;letter-spacing:.13em;line-height:1.6}
+              .hero-title{font-size:34px;margin-top:10px}
+              .hero-champ{font-size:46px}
+              .hero-rule{width:120px;margin:16px 0}
+              .hero-sub{font-size:14.5px;line-height:1.55}
+              .hero-actions{flex-wrap:nowrap;margin-top:20px}
+              .hero-btn{flex:1;padding:12px 10px;font-size:13px;white-space:nowrap}
+              .hero-art{width:180px;height:180px;margin-top:18px}
+              .hero-trophy{width:130px}
+              .chip{padding:16px 14px}
+              .chip b{font-size:25px}
+              nav{padding:6px}
+              nav button{flex:1 1 0;min-width:0;font-size:10px;letter-spacing:0;padding:0 2px;min-height:42px}
+            }
         </style>
     </head>
     <body>
@@ -2881,12 +2918,12 @@
                 </div>
             </div>
             <nav id="nav">
-                <button data-t="m" class="on">SCHEDULE</button>
-                <button data-t="s">LEADERBOARDS</button>
-                <button data-t="t">POINTS TABLE</button>
-                <button data-t="c">CARDS</button>
+                <button data-t="m" class="on">Schedule</button>
+                <button data-t="s">Leaders</button>
+                <button data-t="t">Table</button>
+                <button data-t="c">Cards</button>
                 <button data-t="o">MOTM</button>
-                <button data-t="q">SQUADS</button>
+                <button data-t="q">Squads</button>
             </nav>
             <section id="m">
                 <div id="eventGuideBanner" class="event-guide-banner" style="display:none"></div>
