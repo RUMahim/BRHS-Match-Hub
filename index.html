@@ -2895,6 +2895,19 @@
 
             /* Match note readable (2026-12-09) */
             .m-note{color:#7A5C0E!important;background:#FBF6E9;border:1px dashed #D8C48F}
+
+            /* Cream pill menu (2026-12-09) */
+            nav button[data-t="m"]::before{content:"◷"}
+            nav button[data-t="s"]::before{content:"♛"}
+            nav button[data-t="t"]::before{content:"▦"}
+            nav button[data-t="c"]::before{content:"▭"}
+            nav button[data-t="o"]::before{content:"★"}
+            nav button[data-t="q"]::before{content:"◉"}
+            @media(max-width:720px){
+              nav{background:rgba(255,255,255,.96)!important;border:1px solid #E8D9A8;box-shadow:0 12px 32px rgba(33,29,20,.16)}
+              nav button{color:#7A5C0E}
+              nav button.on{background:#FBF6E9;color:#211D14;box-shadow:none}
+            }
         </style>
     </head>
     <body>
@@ -7476,7 +7489,7 @@ function hdr() {
                 if (isFriendly) {
                     if (ptTab) ptTab.style.display = 'none';
                     if (sqTab) sqTab.style.display = '';
-                    if (mTab) mTab.textContent = 'MATCHES';
+                    if (mTab) mTab.textContent = 'Matches';
                     if (vtBar) vtBar.style.display = 'none';
                     if (flBar) flBar.style.display = 'none';
                     if (mgBtn) mgBtn.style.display = 'none';
@@ -7489,7 +7502,7 @@ function hdr() {
                 } else {
                     if (ptTab) ptTab.style.display = '';
                     if (sqTab) sqTab.style.display = '';
-                    if (mTab) mTab.textContent = 'SCHEDULE';
+                    if (mTab) mTab.textContent = 'Schedule';
                     if (vtBar) vtBar.style.display = '';
                     if (flBar) flBar.style.display = '';
                     if (mgBtn) mgBtn.style.display = '';
