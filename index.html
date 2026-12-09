@@ -2840,6 +2840,18 @@
 
             /* Sheets/modals above bottom nav (2026-12-09) */
             .sh{z-index:200!important}
+
+            /* Small trophy beside champion only (2026-12-09) */
+            .hero-art{width:150px;height:150px;right:40px}
+            .hero-trophy{width:108px}
+            .hero-rays{inset:-20px}
+            .hero-spark{font-size:15px}
+            .hero-eyebrow,.hero-title,.hero-champ{max-width:calc(100% - 190px)}
+            @media(max-width:860px){
+              .hero-art{position:absolute;right:16px;top:64px;transform:none;width:92px;height:92px;margin:0}
+              .hero-trophy{width:66px}
+              .hero-eyebrow,.hero-title,.hero-champ{max-width:calc(100% - 104px)}
+            }
         </style>
     </head>
     <body>
@@ -2894,7 +2906,7 @@
                         <button type="button" class="hero-btn alt" id="heroMatchesBtn">All Matches</button>
                     </div>
                 </div>
-                <div class="hero-art" aria-hidden="true">
+                <div class="hero-art" id="heroArt" aria-hidden="true">
                     <div class="hero-rays"></div>
                     <div class="hero-halo"></div>
                     <div class="hero-trophy"><svg viewBox="0 0 400 460" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="heroGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5D77A"/><stop offset=".55" stop-color="#C9A227"/><stop offset="1" stop-color="#967314"/></linearGradient></defs><path d="M92 92 A78 78 0 1 0 92 250" fill="none" stroke="#967314" stroke-width="22"/><path d="M308 92 A78 78 0 1 1 308 250" fill="none" stroke="#967314" stroke-width="22"/><path d="M82 52 L318 52 L292 252 Q282 316 200 330 Q118 316 108 252 Z" fill="url(#heroGold)"/><rect x="82" y="52" width="236" height="34" rx="8" fill="#7A5C0E"/><path d="M118 96 L150 96 L138 270 Q122 240 118 96Z" fill="#FFF3C4" opacity=".75"/><circle cx="200" cy="188" r="58" fill="#FFFDF4" stroke="#7A5C0E" stroke-width="6"/><polygon points="200,158 228,178 218,211 182,211 172,178" fill="#211D14"/><path d="M200 158 L200 132 M228 178 L252 170 M218 211 L232 232 M182 211 L168 232 M172 178 L148 170" stroke="#211D14" stroke-width="5"/><rect x="178" y="326" width="44" height="54" fill="#967314"/><rect x="118" y="378" width="164" height="42" rx="14" fill="#211D14"/><rect x="140" y="392" width="120" height="12" rx="6" fill="#F5D77A"/></svg></div>
@@ -4548,6 +4560,11 @@ function renderBracket() {
                     champ.textContent = TOURNAMENT_SHORT || 'Tournament';
                     sub.textContent = played + '/' + FX.length + ' matches played  •  ' + goals + ' goals  •  Live scores, fixtures and standings in one place.';
                 }
+                const art = $('heroArt');
+                if (art) art.style.display = winner ? '' : 'none';
+                const fb = $('heroFinalBtn'), mb = $('heroMatchesBtn');
+                if (fb) fb.style.display = winner ? '' : 'none';
+                if (!winner && mb) mb.classList.remove('alt');
                 const ca = $('cA');
                 if (ca) ca.textContent = assists && assists.length ? assists[0].n : '-';
             }
