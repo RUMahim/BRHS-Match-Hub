@@ -4833,7 +4833,13 @@ function renderBracket() {
             }
             ;
 
+            function setHeroActive(which) {
+                const fb = $('heroFinalBtn'), mb = $('heroMatchesBtn');
+                if (fb) fb.classList.toggle('alt', which !== 'final');
+                if (mb) mb.classList.toggle('alt', which !== 'all');
+            }
             if ($('heroFinalBtn')) $('heroFinalBtn').onclick = () => {
+                setHeroActive('final');
                 flt = 'F';
                 document.querySelectorAll('#fl button').forEach(b => b.classList.toggle('on', b.dataset.f === 'F'));
                 switchTab('m');
@@ -4842,6 +4848,7 @@ function renderBracket() {
                 if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             };
             if ($('heroMatchesBtn')) $('heroMatchesBtn').onclick = () => {
+                setHeroActive('all');
                 flt = 'all';
                 document.querySelectorAll('#fl button').forEach(b => b.classList.toggle('on', b.dataset.f === 'all'));
                 switchTab('m');
