@@ -2908,7 +2908,11 @@
               nav button{color:#7A5C0E}
               nav button.on{background:#FBF6E9;color:#211D14;box-shadow:none}
             }
-        </style>
+        
+            .admin-landing-badge{justify-content:center;text-align:center;white-space:nowrap;min-height:34px;box-sizing:border-box}
+            .admin-quick-actions .admin-btn{color:#3d2f0a}
+            @media(max-width:520px){.hero-champ{font-size:clamp(44px,13vw,64px)!important;white-space:nowrap;line-height:1.05}.admin-landing-badge{width:100%;font-size:11px!important}}
+</style>
     </head>
     <body>
         <main class="w">
@@ -2976,8 +2980,8 @@
                 <div class="admin-quick-actions">
                     <button type="button" id="topNewTournBtn" class="admin-btn admin-btn-new">➕ New Tournament</button>
                     <button type="button" id="topManageTournBtn" class="admin-btn">⚙️ Manage Season</button>
-                    <button type="button" id="topSetLandingBtn" class="admin-btn" style="background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(217,119,6,.35));border-color:rgba(245,158,11,.6);color:#fde047;font-weight:700" title="Set currently viewed tournament as default landing for all visitors">⭐ Set as Visitor Landing</button>
-                    <span id="topLandingBadge" class="admin-landing-badge" style="font-size:10px;padding:3px 8px;border-radius:12px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.4);color:#fde047;font-weight:600;display:inline-flex;align-items:center;gap:4px" title="Visitors land on this tournament by default">🎯 Landing: <b id="topLandingBadgeName">Season 03</b></span>
+                    <button type="button" id="topSetLandingBtn" class="admin-btn" style="background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(217,119,6,.35));border-color:rgba(245,158,11,.6);color:#7a5c0e;font-weight:700" title="Set currently viewed tournament as default landing for all visitors">⭐ Set as Visitor Landing</button>
+                    <span id="topLandingBadge" class="admin-landing-badge" style="font-size:10px;padding:3px 8px;border-radius:12px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.4);color:#7a5c0e;font-weight:700;display:inline-flex;align-items:center;gap:4px" title="Visitors land on this tournament by default">🎯 Landing: <b id="topLandingBadgeName">Season 03</b></span>
                     <button type="button" id="topNoticeBtn" class="admin-btn">📢 Notice</button>
                     <button type="button" id="topExportBackupBtn" class="admin-btn">💾 Backup</button>
                     <button type="button" id="topImportBackupBtn" class="admin-btn admin-btn-restore">⬆ Restore</button>
