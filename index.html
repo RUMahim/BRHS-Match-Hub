@@ -8305,9 +8305,20 @@ function hdr() {
                                     ADMIN = !!u && (!ADMIN_EMAILS.length || ADMIN_EMAILS.includes(u.email));
                                     try {
                                         if (ADMIN) {
-                                            localStorage.setItem('brhs_is_admin', '1');
+                                            const since = +localStorage.getItem('brhs_admin_since') || Date.now();
+                                            if (Date.now() - since > 7 * 24 * 60 * 60 * 1000) {
+                                                localStorage.removeItem('brhs_is_admin');
+                                                localStorage.removeItem('brhs_admin_since');
+                                                ADMIN = false;
+                                                AU.signOut(AUTH);
+                                                toast('Admin session expired. Log in again.', false);
+                                            } else {
+                                                localStorage.setItem('brhs_is_admin', '1');
+                                                localStorage.setItem('brhs_admin_since', String(since));
+                                            }
                                         } else {
                                             localStorage.removeItem('brhs_is_admin');
+                                            localStorage.removeItem('brhs_admin_since');
                                         }
                                     } catch (_) {}
                                     hdr();
