@@ -4212,7 +4212,7 @@
                 const stgStr = (isEf ? '🎮 ' : '') + (ST[f[0]] || f[0] || 'Match');
                 let roomCodeHtml = '';
                 if (r && r.room) {
-                    roomCodeHtml = '<div class="m-room-badge" onclick="event.stopPropagation();copyText(\'' + esc(r.room) + '\', \'Room Code\')" title="Click to copy Room Code">'
+                    roomCodeHtml = '<div class="m-room-badge" data-room="' + esc(r.room) + '" onclick="event.stopPropagation();copyText(this.dataset.room, \'Room Code\')" title="Click to copy Room Code">'
                         + '<span class="m-room-icon">🎮</span>'
                         + '<span class="m-room-text">ROOM: <b>' + esc(r.room) + '</b></span>'
                         + (r.platform ? '<span class="m-room-plat">' + esc(r.platform) + '</span>' : '')
@@ -5098,14 +5098,24 @@ function renderBracket() {
                 }
             }
 
+            function validBackup(data) {
+                const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+                if (!obj(data) || !obj(data.R) || !obj(data.G)) return false;
+                if (data.FX !== undefined && (!Array.isArray(data.FX) || data.FX.length > 500 || data.FX.some(f => !Array.isArray(f) || f.length < 3 || f.some(v => typeof v !== 'string' && typeof v !== 'number')))) return false;
+                if (Object.values(data.G).some(v => !Array.isArray(v) || v.some(t => typeof t !== 'string'))) return false;
+                if ((data.SQ !== undefined && !obj(data.SQ)) || (data.TB !== undefined && !obj(data.TB))) return false;
+                return Object.values(data.R).every(r => obj(r) && ['sa','sb'].every(k => r[k] === undefined || (Number.isFinite(+r[k]) && +r[k] >= 0 && +r[k] <= 99)));
+            }
             function handleBackupFile(e) {
                 const file = e.target.files && e.target.files[0];
                 if (!file) return;
+                if (!ADMIN) { toast('✕ Admin login required', false); e.target.value = ''; return; }
+                if (file.size > 1048576) { toast('✕ Backup file is too large', false); e.target.value = ''; return; }
                 const reader = new FileReader();
                 reader.onload = async (ev) => {
                     try {
                         const data = JSON.parse(ev.target.result);
-                        if (!data || (!data.R && !data.G)) {
+                        if (!validBackup(data)) {
                             toast('✕ Invalid backup file format', false);
                             return;
                         }
@@ -6682,6 +6692,12 @@ function openEdit(n) {
                 };
                 const ta = F.ta.value.trim()
                   , tb = F.tb.value.trim();
+                const dispA = ta && !isKnockoutRef(ta) ? teamDisp(ta) : nm(n, 'a', true);
+                const dispB = tb && !isKnockoutRef(tb) ? teamDisp(tb) : nm(n, 'b', true);
+                if (!Number.isInteger(r.sa) || !Number.isInteger(r.sb) || r.sa < 0 || r.sb < 0 || r.sa > 99 || r.sb > 99) { toast('✕ Score must be 0-99', false); return; }
+                if (dispA && dispB && dispA.toLowerCase() === dispB.toLowerCase()) { toast('✕ Same team cannot play both sides', false); return; }
+                if (r.mo && !['a','b'].includes(r.mt)) { toast('✕ Select MOTM team', false); return; }
+                if (r.pw && r.sa !== r.sb) { toast('✕ Penalty winner only for a draw', false); return; }
                 if (ta && !isKnockoutRef(ta) && ta !== nm(n, 'a', true))
                     r.ta = ta;
                 if (tb && !isKnockoutRef(tb) && tb !== nm(n, 'b', true))
@@ -8469,9 +8485,10 @@ function hdr() {
                 toast(msg ? '✓ Notice broadcasted to all screens!' : 'Notice cleared', true);
             };
 const teb = $('topExportBackupBtn');
-            if (teb) teb.onclick = () => exportBackup();
+            if (teb) teb.onclick = () => { if (ADMIN) exportBackup(); };
             const tib = $('topImportBackupBtn');
             if (tib) tib.onclick = () => {
+                if (!ADMIN) return;
                 let fi = $('backupFileInput');
                 if (!fi) {
                     fi = document.createElement('input');
