@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brhs-match-hub-v43';
+const CACHE_NAME = 'brhs-match-hub-v44';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

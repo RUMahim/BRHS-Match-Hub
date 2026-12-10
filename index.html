@@ -1469,7 +1469,7 @@
             #toast {
                 position: fixed;
                 left: 50%;
-                bottom: calc(20px + env(safe-area-inset-bottom,0px));
+                bottom: calc(92px + env(safe-area-inset-bottom,0px));
                 transform: translate(-50%,20px);
                 max-width: 92vw;
                 padding: 12px 18px;
@@ -1478,7 +1478,7 @@
                 opacity: 0;
                 pointer-events: none;
                 transition: opacity .25s,transform .25s;
-                z-index: 50;
+                z-index: 300;
                 background: #17130a;
                 border: 1px solid #C9A227;
                 color: #F5D77A;
@@ -2957,7 +2957,7 @@
             <section class="hero" id="heroSection">
                 <div class="hero-copy">
                     <div class="hero-eyebrow" id="heroEyebrow">Football Tournament Portal</div>
-                    <div class="hero-title" id="heroTitle">The Champion</div>
+                    <div class="hero-title" id="heroTitle">Match Hub</div>
                     <div class="hero-champ" id="heroChamp">Match Hub</div>
                     <div class="hero-rule"></div>
                     <div class="hero-sub" id="heroSub">Live scores, fixtures, points table and top scorers in one place.</div>
@@ -3025,11 +3025,11 @@
 
             <div class="chips">
                 <div class="chip">
-                    <b id="cM">0</b>
+                    <b id="cM">—</b>
                     <span>Completed</span>
                 </div>
                 <div class="chip">
-                    <b id="cG">0</b>
+                    <b id="cG">—</b>
                     <span>Goals</span>
                 </div>
                 <div class="chip">
@@ -4629,7 +4629,7 @@ function renderBracket() {
                     title.textContent = 'Match Hub';
                     champ.textContent = TOURNAMENT_SHORT || 'Tournament';
                     sub.style.display = '';
-                    sub.textContent = played + '/' + FX.length + ' matches played  •  ' + goals + ' goals  •  Live scores, fixtures and standings in one place.';
+                    sub.textContent = DATA_READY ? played + '/' + FX.length + ' matches played  •  ' + goals + ' goals  •  Live scores, fixtures and standings in one place.' : 'Loading latest results…';
                 }
                 const art = $('heroArt');
                 if (art) art.style.display = winner ? '' : 'none';
@@ -4913,8 +4913,8 @@ function renderBracket() {
                 renderMotm();
                 renderSquads();
                 if (schedView === 'bracket') renderBracket();
-                $('cM').textContent = played + '/' + FX.length;
-                $('cG').textContent = goals;
+                $('cM').textContent = DATA_READY ? played + '/' + FX.length : '—';
+                $('cG').textContent = DATA_READY ? goals : '—';
                 $('cT').textContent = L.length ? L[0].n : '-';
                 renderHero(played, goals, L, LA);
                 if (typeof updateEventGuideBanner === 'function') updateEventGuideBanner();
@@ -6799,6 +6799,7 @@ function openEdit(n) {
             }
             
             
+            let DATA_READY = false;
             let prevMatchScores = null;
             let isInitialSnapshot = true;
 
@@ -6905,12 +6906,12 @@ function renderAnnc() {
             }
 function hdr() {
                 $('adm').textContent = MODE === 'local' ? 'DEMO MODE' : ADMIN ? 'ADMIN MODE' : '';
-                $('upd').textContent = U0 ? 'Last updated ' + new Date(U0).toLocaleString([], {
+                $('upd').textContent = (!navigator.onLine ? 'Offline — showing saved data. ' : '') + (U0 ? 'Last updated ' + new Date(U0).toLocaleString([], {
                     day: 'numeric',
                     month: 'short',
                     hour: '2-digit',
                     minute: '2-digit'
-                }) : '';
+                }) : '');
                 const lgl = $('lgl');
                 if (lgl) {
                     lgl.hidden = MODE === 'local';
@@ -6923,6 +6924,8 @@ function hdr() {
                 if (typeof updateDefaultLandingBadge === 'function') updateDefaultLandingBadge();
             }
 
+            window.addEventListener('offline', () => { hdr(); toast('Offline — showing saved data', false); });
+            window.addEventListener('online', () => { hdr(); toast('Back online', true); });
             // Friendly Match Handlers
             function updateFriendlyTeamsDatalist() {
                 const dl = $('friendlyTeamsList');
@@ -7552,6 +7555,7 @@ function hdr() {
                 CURRENT_TID = tid;
                 isInitialSnapshot = true;
                 prevMatchScores = null;
+                DATA_READY = false;
                 flt = 'all';
                 batchFlt = 'all';
                 sqBatchFlt = 'all';
@@ -7617,6 +7621,7 @@ function hdr() {
                         TOURNAMENT_PREFIX = '';
                         U0 = 0;
                     } else if (cachedRaw) {
+                        DATA_READY = true;
                         const c = JSON.parse(cachedRaw);
                         R = c.R || {};
                         G = c.G || (tid === 'season3' ? DEFAULT_G : {});
@@ -7679,6 +7684,7 @@ function hdr() {
 
                 unsubTournDoc = F.onSnapshot(F.doc(DB, 'hub', tid), s => {
                     if (tid !== CURRENT_TID) return;
+                    DATA_READY = true;
                     if (s.exists()) {
                         try {
                             const st = JSON.parse(s.data().json);
