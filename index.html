@@ -9152,6 +9152,7 @@ const teb = $('topExportBackupBtn');
             }
 
             function openManageTournament() {
+                if (!ADMIN) { toast('Only the tournament owner can manage this tournament', false); return; }
                 if (!ADMIN) { toast('Admin login required', false); return; }
                 const mtm = $('mtm');
                 if (!mtm) return;
