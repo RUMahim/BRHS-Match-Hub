@@ -3849,7 +3849,7 @@
 
             const done = n => !!(R[n] && R[n].done);
             function parse(t) {
-                return t.split(',').map(x => x.trim()).filter(Boolean).map(x => {
+                return t.split(',').map(x => x.trim()).filter(x => x && !/^(og|o\.g\.|own goal|-)$/i.test(x)).map(x => {
                     const m = x.match(/^(.*?)\s*(\d+)?$/);
                     return [m[1].trim() || x, +m[2] || 1]
                 }
@@ -4542,7 +4542,7 @@ function renderBracket() {
 
                 targetBatches.forEach(batch => {
                     const auto = getSquadPlayers(batch);
-                    const manual = (SQ[batch] || []).filter(p => !auto.map(a => a.toLowerCase()).includes(p.toLowerCase()));
+                    const manual = (SQ[batch] || []).filter(p => !/^(og|o\.g\.|own goal|-)$/i.test(String(p).trim()) && !auto.map(a => a.toLowerCase()).includes(p.toLowerCase()));
                     const allPlayers = [...auto, ...manual];
                     const stats = getBatchStats(batch);
                     const grp = batchGroup[batch] || '';
