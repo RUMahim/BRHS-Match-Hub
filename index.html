@@ -2971,6 +2971,7 @@
                     </div>
                     <div id="adm" class="adm"></div>
                     <div id="upd" class="updt"></div>
+                    <button type="button" id="shareTournBtn" class="top-login-btn">Share Tournament</button>
                     <button type="button" id="myTournBtn" class="top-login-btn" style="display:none">My Tournaments</button>
                     <button type="button" id="topLoginBtn" class="top-login-btn" style="display:none">Organizer Login</button>
                     <button id="pwaBtn" class="pwa-btn" hidden>📲 INSTALL APP</button>
@@ -3434,10 +3435,16 @@
                             </select>
                         </label>
                     </div>
-                    <label style="margin-top:8px">
-                        Team Name Prefix (ঐচ্ছিক দল প্রিফিক্স – খালি রাখলে শুধু দলের নাম দেখাবে)
-                        <input name="tprefix" id="ntPrefix" placeholder="যেমনঃ খালি রাখুন (বা BRHS, FC, Batch লিখুন)">
+                    <div class="two" style="margin-top:8px">
+                    <label>
+                        Team Name Prefix
+                        <input name="tprefix" id="ntPrefix" placeholder="Optional">
                     </label>
+                    <label>
+                        Theme
+                        <select id="ntThemeSel"><option value="gold">Gold</option><option value="green">Green</option><option value="blue">Blue</option><option value="red">Red</option></select>
+                    </label>
+                    </div>
 
                     <div style="margin:16px 0 8px;border-top:1px solid var(--line);padding-top:12px">
                         <h3 style="font:700 12px Montserrat;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">👥 Teams & Group Format</h3>
@@ -3662,10 +3669,15 @@
                             <select id="mtStatusSel">
                                 <option value="active">🟢 Active (চলমান)</option>
                                 <option value="archived">📦 Archived (আর্কাইভড)</option>
+                                <option value="suspended">⛔ Suspended (Super admin only)</option>
                             </select>
                         </label>
                     </div>
 
+                    <label style="margin-top:8px">
+                        Theme
+                        <select id="mtThemeSel"><option value="gold">Gold</option><option value="green">Green</option><option value="blue">Blue</option><option value="red">Red</option></select>
+                    </label>
                     <label style="display:flex;align-items:center;gap:10px;margin-top:10px;cursor:pointer;background:rgba(245,158,11,0.12);padding:9px 12px;border-radius:8px;border:1px solid rgba(245,158,11,0.35)">
                         <input type="checkbox" id="mtDefaultLandingChk" style="width:18px;height:18px;accent-color:var(--gold);cursor:pointer">
                         <span style="font-size:12px;font-weight:600;color:var(--gold)">⭐ Set as default landing tournament for all visitors (দর্শকদের জন্য ডিফল্ট করুন)</span>
@@ -3861,6 +3873,7 @@
               , CURRENT_USER = null
               , SUPER_ADMIN = false
               , CURRENT_OWNER_UID = ''
+              , CURRENT_THEME = 'gold'
               , AUTH_MODE = 'login'
               , MODE = 'live'
               , DB = null
@@ -3869,6 +3882,22 @@
               , AU = null;
 
             const done = n => !!(R[n] && R[n].done);
+            const applyTheme = theme => {
+                CURRENT_THEME = ['gold','green','blue','red'].includes(theme) ? theme : 'gold';
+                const themes = {
+                    gold: ['#967314','#C9A227','#E3D9BE','#F6F1E7'],
+                    green: ['#166534','#22C55E','#BBF7D0','#F0FDF4'],
+                    blue: ['#1D4ED8','#38BDF8','#BFDBFE','#EFF6FF'],
+                    red: ['#B91C1C','#EF4444','#FECACA','#FFF7F7']
+                };
+                const t = themes[CURRENT_THEME];
+                const root = document.documentElement.style;
+                root.setProperty('--gold', t[0]);
+                root.setProperty('--gold2', t[1]);
+                root.setProperty('--line', t[2]);
+                root.setProperty('--bg', t[3]);
+                if ($('mtThemeSel')) $('mtThemeSel').value = CURRENT_THEME;
+            };
             const isPlaceholderPlayer = p => /^(og|o\.g\.|own goal|-)$/i.test(String(p || '').trim());
             function parse(t) {
                 return t.split(',').map(x => x.trim()).filter(x => x && !/^(og|o\.g\.|own goal|-)$/i.test(x)).map(x => {
@@ -7730,6 +7759,7 @@ function hdr() {
                 F.getDoc(F.doc(DB, 'tournaments', tid)).then(meta => {
                     if (tid !== CURRENT_TID) return;
                     CURRENT_OWNER_UID = meta.exists() ? (meta.data().ownerUid || '') : '';
+                    if (meta.exists() && meta.data().theme) applyTheme(meta.data().theme);
                     ADMIN = SUPER_ADMIN || (!!CURRENT_USER && CURRENT_OWNER_UID === CURRENT_USER.uid);
                     hdr(); render();
                 }).catch(() => {});
@@ -7802,6 +7832,7 @@ function hdr() {
                                 else TOURNAMENT_PREFIX = '';
                                 SQ = st.SQ || {};
                                 TB = st.TB || {};
+                                applyTheme(st.theme || 'gold');
                                 ANNC = st.annc !== undefined ? st.annc : (tid === 'season3' ? DEFAULT_ANNC : '');
 
                                 U0 = s.data().u || 0;
@@ -8474,6 +8505,15 @@ function hdr() {
                         }
                     }, err => console.warn('Tournaments list listen error:', err));
 
+                    F.getDocs(F.query(F.collection(DB, 'tournaments'), F.where('visibility', '==', 'public'), F.where('status', '==', 'active'))).then(snap => {
+                        snap.docs.forEach(d => {
+                            const t = d.data();
+                            if (!TOURNAMENTS.some(x => x.id === d.id)) {
+                                TOURNAMENTS.push({ id: d.id, name: t.name || d.id, shortName: t.shortName || d.id, isPrivate: false, sport: t.sport || 'football' });
+                            }
+                        });
+                        renderTournDropdown();
+                    }).catch(() => {});
                     // Connect to active tournament doc
                     subscribeTournamentDoc(CURRENT_TID);
 // Auth lifecycle managed via ensureAuth()
@@ -9190,7 +9230,10 @@ const teb = $('topExportBackupBtn');
                     try {
                         TOURNAMENT_NAME = newTitle;
                         TOURNAMENT_SHORT = newShort;
-                        const isArchived = $('mtStatusSel') ? ($('mtStatusSel').value === 'archived') : false;
+                        const statusValue = $('mtStatusSel') ? $('mtStatusSel').value : 'active';
+                        if (statusValue === 'suspended' && !SUPER_ADMIN) { toast('Only super admin can suspend a tournament', false); return; }
+                        const isArchived = statusValue === 'archived';
+                        const themeValue = $('mtThemeSel') ? $('mtThemeSel').value : CURRENT_THEME;
                         const isPrivate = $('mtVisibilitySel') ? ($('mtVisibilitySel').value === 'private') : false;
                         const rawPfx = ($('mtTeamPrefix')?.value || '').trim();
                         const newPfx = rawPfx ? (rawPfx.endsWith(' ') ? rawPfx : (rawPfx + ' ')) : '';
@@ -9235,8 +9278,9 @@ const teb = $('topExportBackupBtn');
                                 docData.shortName = newShort;
                                 docData.archived = isArchived;
                                 docData.isPrivate = isPrivate;
+                                docData.theme = themeValue;
                                 tx.set(docRef, { json: JSON.stringify(docData), isPrivate, u: Date.now() }, { merge: true });
-                                tx.set(F.doc(DB, 'tournaments', CURRENT_TID), { name: newTitle, shortName: newShort, teamPrefix: newPfx, visibility: isPrivate ? 'private' : 'public', status: isArchived ? 'archived' : 'active', updatedAt: Date.now() }, { merge: true });
+                                tx.set(F.doc(DB, 'tournaments', CURRENT_TID), { name: newTitle, shortName: newShort, teamPrefix: newPfx, visibility: isPrivate ? 'private' : 'public', status: statusValue, theme: themeValue, updatedAt: Date.now() }, { merge: true });
 
                                 let currentList = [...TOURNAMENTS];
                                 if (regSnap.exists() && Array.isArray(regSnap.data().list)) {
@@ -9264,6 +9308,7 @@ const teb = $('topExportBackupBtn');
                             });
                         }
 
+                        applyTheme(themeValue);
                         updateTournamentHeader();
                         renderTournDropdown();
                         $('mtm').hidden = true;
@@ -9463,11 +9508,13 @@ const teb = $('topExportBackupBtn');
                     try {
                         const isNewPrivate = $('ntVisibilitySel') ? ($('ntVisibilitySel').value === 'private') : false;
                         const newSport = $('ntSportSel') ? $('ntSportSel').value : 'football';
+                        const newTheme = $('ntThemeSel') ? $('ntThemeSel').value : 'gold';
                         const newPayload = {
                             name: tName,
                             shortName: tShort,
                             isPrivate: isNewPrivate,
                             sport: newSport,
+                            theme: newTheme,
                             FX: generatedPreviewFX,
                             G: generatedPreviewG,
                             SQ: {},
@@ -9495,7 +9542,7 @@ const teb = $('topExportBackupBtn');
                             }
                             await F.setDoc(metaRef, {
                                 name: tName, shortName: tShort, slug: tid, description: '', announcement: '',
-                                sport: newSport, format: 'custom', theme: 'gold', teamPrefix: '',
+                                sport: newSport, format: 'custom', theme: newTheme, teamPrefix: ($('ntPrefix') ? $('ntPrefix').value.trim() : ''),
                                 visibility: isNewPrivate ? 'private' : 'public', status: 'active',
                                 ownerUid: CURRENT_USER.uid, featured: false,
                                 createdAt: Date.now(), updatedAt: Date.now()
@@ -9560,6 +9607,11 @@ const teb = $('topExportBackupBtn');
                 } catch (er) {
                     $('myTournList').innerHTML = '<p class="lgs">Could not load tournaments (' + esc(er.code || 'error') + ')</p>';
                 }
+            };
+            if ($('shareTournBtn')) $('shareTournBtn').onclick = async () => {
+                const url = location.origin + location.pathname + '#t=' + encodeURIComponent(CURRENT_TID);
+                try { await navigator.clipboard.writeText(url); toast('✓ Tournament link copied', true); }
+                catch (_) { prompt('Copy tournament link', url); }
             };
             if ($('myTournBtn')) $('myTournBtn').onclick = openMyTournaments;
             if ($('myTournCloseBtn')) $('myTournCloseBtn').onclick = () => { $('myTournModal').hidden = true; };
