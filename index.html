@@ -2971,7 +2971,8 @@
                     </div>
                     <div id="adm" class="adm"></div>
                     <div id="upd" class="updt"></div>
-                    <button type="button" id="shareTournBtn" class="top-login-btn">Share Tournament</button>
+                    <button type="button" id="discoverBtn" class="top-login-btn">Discover</button>
+                    <button type="button" id="shareTournBtn" class="top-login-btn">Share</button>
                     <button type="button" id="myTournBtn" class="top-login-btn" style="display:none">My Tournaments</button>
                     <button type="button" id="topLoginBtn" class="top-login-btn" style="display:none">Organizer Login</button>
                     <button id="pwaBtn" class="pwa-btn" hidden>📲 INSTALL APP</button>
@@ -3392,14 +3393,14 @@
             <div class="sheet" style="max-width:620px;max-height:92vh;overflow-y:auto">
                 <div class="lgh">🏆</div>
                 <h2 class="lgt">CREATE NEW TOURNAMENT</h2>
-                <p class="lgs">Configure a custom season with groups, teams, and auto-generated fixtures.</p>
+                <p class="lgs">Choose a format, add teams, then generate fixtures.</p>
                 <form id="ntf">
                     <div class="two" style="margin-bottom:8px">
                         <label>
                             Event Category / Sport (খেলার ধরন) *
                             <select id="ntSportSel" style="font-weight:700">
-                                <option value="football">⚽ Physical Football (অন-ফিল্ড ফুটবল)</option>
-                                <option value="efootball">🎮 eFootball (ই-ফুটবল / PES গেমিং টুর্নামেন্ট)</option>
+                                <option value="football">⚽ Football</option>
+                                <option value="efootball">🎮 eFootball</option>
                             </select>
                         </label>
                         <label>
@@ -3412,10 +3413,33 @@
                             </select>
                         </label>
                     </div>
+                    <label style="margin-bottom:8px">
+                        Tournament Format *
+                        <select id="ntFormatSel" style="font-weight:700">
+                            <option value="group_knockout">Group Stage + Knockout</option>
+                            <option value="league">League (Round Robin)</option>
+                            <option value="double_league">Double League (Home & Away)</option>
+                            <option value="league_playoff">League + Playoffs (Top 4)</option>
+                            <option value="knockout">Knockout Only</option>
+                            <option value="manual">Friendly / Manual Fixtures</option>
+                            <option value="custom">Custom Format</option>
+                        </select>
+                        <span id="ntFormatHint" style="font-size:11px;color:var(--mut);font-weight:500">Teams play in groups, then qualifiers enter knockout rounds.</span>
+                        <span id="ntFormatCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px">
+                            <button type="button" data-format="group_knockout" class="btn g2 nt-format-card">Group + Knockout</button>
+                            <button type="button" data-format="league" class="btn g2 nt-format-card">League</button>
+                            <button type="button" data-format="league_playoff" class="btn g2 nt-format-card">League + Playoffs</button>
+                            <button type="button" data-format="knockout" class="btn g2 nt-format-card">Knockout</button>
+                            <button type="button" data-format="double_league" class="btn g2 nt-format-card">Double League</button>
+                            <button type="button" data-format="manual" class="btn g2 nt-format-card">Friendly / Manual</button>
+                            <button type="button" data-format="custom" class="btn g2 nt-format-card">Custom</button>
+                        </span>
+                        <span id="ntSummary" style="display:block;margin-top:8px;padding:10px 12px;background:#FBF6E9;border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--mut)"></span>
+                    </label>
                     <div class="two">
                         <label>
                             Tournament Full Name *
-                            <input name="tname" id="ntTitle" placeholder="e.g. EX BRHSIAN Football Festival – Season 04" required>
+                            <input name="tname" id="ntTitle" placeholder="e.g. Football Festival 2026" required>
                         </label>
                         <label>
                             Short Badge / Season *
@@ -3430,8 +3454,8 @@
                         <label>
                             Visibility (প্রাইভেসি)
                             <select id="ntVisibilitySel">
-                                <option value="public">🌍 Public (সবাই দেখতে পাবে)</option>
-                                <option value="private">🔒 Private (শুধু অ্যাডমিন দেখবে)</option>
+                                <option value="public">🌍 Public</option>
+                                <option value="private">🔒 Private</option>
                             </select>
                         </label>
                     </div>
@@ -3460,14 +3484,19 @@
                                 <select id="ntGroupCount">
                                     <option value="4">4 Groups (A, B, C, D)</option>
                                     <option value="2">2 Groups (A, B)</option>
-                                    <option value="1">1 Single League Group</option>
+                                    <option value="8">8 Groups</option>
+                                    <option value="6">6 Groups</option>
+                                    <option value="3">3 Groups</option>
+                                    <option value="1">1 League Table</option>
                                 </select>
                             </label>
                             <label>
                                 Advancing per Group
                                 <select id="ntAdvanceCount">
                                     <option value="2">Top 2 (Champion & Runner-up)</option>
-                                    <option value="1">Top 1 (Champion only)</option>
+                                    <option value="8">Top 8</option>
+                                    <option value="4">Top 4</option>
+                                    <option value="1">Top 1</option>
                                 </select>
                             </label>
                         </div>
@@ -3485,17 +3514,20 @@
                             <label>
                                 Group Match Format / Style
                                 <select id="ntGroupMatchModel">
-                                    <option value="lottery_2">🎟️ Lottery / Limited (প্রতি দল ২টি করে ম্যাচ)</option>
-                                    <option value="round_robin">🔄 Full Round-Robin (সবাই সবার সাথে ম্যাচ)</option>
-                                    <option value="lottery_1">🎯 Single Match (প্রতি দল ১টি করে ম্যাচ)</option>
-                                    <option value="manual_only">✍️ Manual Fixtures (নিজে ম্যাচ যোগ করব)</option>
+                                    <option value="lottery_2">🎟️ Limited (2 matches per team)</option>
+                                    <option value="round_robin">🔄 Round Robin (play everyone once)</option>
+                                    <option value="double_round_robin">🔁 Double Round Robin (home & away)</option>
+                                    <option value="lottery_1">🎯 Limited (1 match per team)</option>
+                                    <option value="manual_only">✍️ Manual Fixtures</option>
                                 </select>
                             </label>
                             <label>
                                 Knockout Stage
                                 <select id="ntKnockoutModel">
-                                    <option value="auto">🏆 Auto Knockouts (QF / SF / Final)</option>
-                                    <option value="none">📋 No Knockouts (League Only)</option>
+                                    <option value="auto">🏆 Auto Knockout</option>
+                                    <option value="none">📋 No Knockout</option>
+                                    <option value="playoff4">🏆 Top 4 Playoffs</option>
+                                    <option value="knockout_only">🏆 Knockout Only</option>
                                 </select>
                             </label>
                         </div>
@@ -7984,7 +8016,7 @@ function hdr() {
             }
 
             function generateTournamentFixtures(groups, venues, startTimeStr, intervalMinutes, advanceCount, matchModel = 'round_robin', knockoutModel = 'auto') {
-                if (matchModel === 'manual_only') return [];
+                if (matchModel === 'manual_only' && knockoutModel !== 'knockout_only') return [];
 
                 const groupKeys = Object.keys(groups);
                 const numGroups = groupKeys.length;
@@ -8027,12 +8059,16 @@ function hdr() {
                     });
                 }
 
+                if (matchModel === 'double_round_robin') {
+                    const firstLeg = [...allGroupMatches];
+                    firstLeg.forEach(m => allGroupMatches.push(['G', m[2], m[1]]));
+                }
                 const parsed = parseCustomTime(startTimeStr || '3:00 PM');
                 let currentMins = parsed.h * 60 + parsed.m;
                 const numVenues = Math.max(1, (venues && venues.length) ? venues.length : 1);
 
                 const generated = [];
-                allGroupMatches.forEach((m, idx) => {
+                (knockoutModel === 'knockout_only' ? [] : allGroupMatches).forEach((m, idx) => {
                     const venueIdx = idx % numVenues;
                     const venue = (venues && venues[venueIdx]) ? venues[venueIdx].trim() : '';
                     const time = formatCustomTime(currentMins);
@@ -8042,33 +8078,49 @@ function hdr() {
                     }
                 });
 
-                if (knockoutModel === 'auto') {
-                    if (numGroups === 4 && advanceCount >= 2) {
-                        const qfStart = generated.length + 1;
-                        // Standard knockout pairing: A1 vs B2, C1 vs D2, B1 vs A2, D1 vs C2
-                        generated.push(['Q', 'A1', 'B2', formatCustomTime(currentMins), '']);
-                        generated.push(['Q', 'C1', 'D2', formatCustomTime(currentMins), '']);
+                if (knockoutModel === 'knockout_only') {
+                    const seeds = Object.values(groups).flat().filter(Boolean);
+                    let round = [];
+                    for (let i = 0; i < Math.floor(seeds.length / 2); i++) round.push([seeds[i], seeds[seeds.length - 1 - i]]);
+                    if (seeds.length % 2) round.push([seeds[Math.floor(seeds.length / 2)], 'BYE']);
+                    while (round.length) {
+                        const stage = round.length === 1 ? 'F' : round.length === 2 ? 'S' : 'Q';
+                        const winners = [];
+                        round.forEach(pair => {
+                            if (pair[1] === 'BYE') { winners.push(pair[0]); return; }
+                            winners.push('W' + (generated.length + 1));
+                            generated.push([stage, pair[0], pair[1], formatCustomTime(currentMins), '']);
+                        });
                         currentMins += intervalMinutes;
-                        generated.push(['Q', 'B1', 'A2', formatCustomTime(currentMins), '']);
-                        generated.push(['Q', 'D1', 'C2', formatCustomTime(currentMins), '']);
+                        if (winners.length <= 1) break;
+                        round = [];
+                        for (let i = 0; i < winners.length; i += 2) round.push([winners[i], winners[i + 1] || 'BYE']);
+                    }
+                } else if (knockoutModel === 'playoff4') {
+                    const sf1 = generated.length + 1;
+                    generated.push(['S', 'A1', 'A4', formatCustomTime(currentMins), '']);
+                    const sf2 = generated.length + 1;
+                    generated.push(['S', 'A2', 'A3', formatCustomTime(currentMins), '']);
+                    currentMins += intervalMinutes;
+                    generated.push(['F', 'W' + sf1, 'W' + sf2, formatCustomTime(currentMins), '']);
+                } else if (knockoutModel === 'auto') {
+                    let qualifiers = [];
+                    if (numGroups === 4 && advanceCount >= 2) qualifiers = ['A1','B2','C1','D2','B1','A2','D1','C2'];
+                    else if (numGroups === 2 && advanceCount >= 2) qualifiers = ['A1','B2','B1','A2'];
+                    else groupKeys.forEach(g => { for (let i = 1; i <= advanceCount; i++) qualifiers.push(g + i); });
+                    let round = [];
+                    for (let i = 0; i < qualifiers.length; i += 2) if (qualifiers[i + 1]) round.push([qualifiers[i], qualifiers[i + 1]]);
+                    while (round.length) {
+                        const stage = round.length === 1 ? 'F' : round.length === 2 ? 'S' : 'Q';
+                        const winners = [];
+                        round.forEach(pair => {
+                            winners.push('W' + (generated.length + 1));
+                            generated.push([stage, pair[0], pair[1], formatCustomTime(currentMins), '']);
+                        });
                         currentMins += intervalMinutes;
-                        const sf1 = generated.length + 1;
-                        generated.push(['S', 'W' + (qfStart), 'W' + (qfStart + 1), formatCustomTime(currentMins), '']);
-                        currentMins += intervalMinutes;
-                        const sf2 = generated.length + 1;
-                        generated.push(['S', 'W' + (qfStart + 2), 'W' + (qfStart + 3), formatCustomTime(currentMins), '']);
-                        currentMins += intervalMinutes;
-                        generated.push(['F', 'W' + sf1, 'W' + sf2, formatCustomTime(currentMins), '']);
-                    } else if (numGroups === 2 && advanceCount >= 2) {
-                        const sf1 = generated.length + 1;
-                        generated.push(['S', 'A1', 'B2', formatCustomTime(currentMins), '']);
-                        currentMins += intervalMinutes;
-                        const sf2 = generated.length + 1;
-                        generated.push(['S', 'B1', 'A2', formatCustomTime(currentMins), '']);
-                        currentMins += intervalMinutes;
-                        generated.push(['F', 'W' + sf1, 'W' + sf2, formatCustomTime(currentMins), '']);
-                    } else if (numGroups >= 1 && advanceCount >= 2) {
-                        generated.push(['F', 'A1', 'A2', formatCustomTime(currentMins), '']);
+                        if (winners.length <= 1) break;
+                        round = [];
+                        for (let i = 0; i < winners.length; i += 2) if (winners[i + 1]) round.push([winners[i], winners[i + 1]]);
                     }
                 }
 
@@ -8807,6 +8859,35 @@ const teb = $('topExportBackupBtn');
             }
 
             const ntSportSel = $('ntSportSel');
+            const ntFormatSel = $('ntFormatSel');
+            if (ntFormatSel) ntFormatSel.onchange = () => {
+                const f = ntFormatSel.value;
+                const hint = $('ntFormatHint');
+                if (f === 'league') { $('ntGroupCount').value='1'; $('ntGroupMatchModel').value='round_robin'; $('ntKnockoutModel').value='none'; hint.textContent='Every team plays each other once. Top of the table wins.'; }
+                else if (f === 'double_league') { $('ntGroupCount').value='1'; $('ntGroupMatchModel').value='double_round_robin'; $('ntKnockoutModel').value='none'; hint.textContent='Every team plays each other home and away.'; }
+                else if (f === 'custom') { hint.textContent='Customize groups, matches, qualifiers and knockout below. Example: 4-team league, Top 2, Final.'; }
+                else if (f === 'league_playoff') { $('ntGroupCount').value='1'; $('ntGroupMatchModel').value='round_robin'; $('ntKnockoutModel').value='playoff4'; hint.textContent='League table first, then top 4 enter semi-finals.'; }
+                else if (f === 'knockout') { $('ntGroupCount').value='1'; $('ntGroupMatchModel').value='manual_only'; $('ntKnockoutModel').value='knockout_only'; hint.textContent='Single elimination. Lose once and you are out.'; }
+                else if (f === 'manual') { $('ntGroupMatchModel').value='manual_only'; $('ntKnockoutModel').value='none'; hint.textContent='Add friendly or custom matches yourself.'; }
+                else { $('ntGroupCount').value='4'; $('ntAdvanceCount').value='2'; $('ntGroupMatchModel').value='round_robin'; $('ntKnockoutModel').value='auto'; hint.textContent='Teams play in groups, then qualifiers enter knockout rounds.'; }
+            };
+            const updateNtSummary = () => {
+                const teams = ($('ntTeamsInput') ? $('ntTeamsInput').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean) : []);
+                const fmt = $('ntFormatSel') ? $('ntFormatSel').selectedOptions[0].textContent : '';
+                if ($('ntSummary')) $('ntSummary').textContent = fmt + ' · ' + teams.length + ' teams · ' + ($('ntGroupCount') ? $('ntGroupCount').value : '1') + ' group(s) · Top ' + ($('ntAdvanceCount') ? $('ntAdvanceCount').value : '2') + ' qualify';
+                document.querySelectorAll('.nt-format-card').forEach(b => {
+                    const active = $('ntFormatSel') && b.dataset.format === $('ntFormatSel').value;
+                    b.style.background = active ? 'var(--gold)' : '';
+                    b.style.color = active ? '#fff' : '';
+                });
+            };
+            document.querySelectorAll('.nt-format-card').forEach(b => b.onclick = () => { $('ntFormatSel').value = b.dataset.format; $('ntFormatSel').onchange(); updateNtSummary(); });
+            ['ntTeamsInput','ntGroupCount','ntFormatSel'].forEach(id => { if ($(id)) $(id).addEventListener('input', updateNtSummary); if ($(id)) $(id).addEventListener('change', updateNtSummary); });
+            if ($('ntTitle')) $('ntTitle').addEventListener('input', () => {
+                if (!$('ntId').dataset.touched) $('ntId').value = $('ntTitle').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+            });
+            if ($('ntId')) $('ntId').addEventListener('input', () => { $('ntId').dataset.touched = '1'; });
+            updateNtSummary();
             const ntPresetSel = $('ntPresetSel');
             const applyTournamentPreset = (presetKey) => {
                 if (presetKey === 'efootball_8' || (presetKey === 'custom' && ntSportSel && ntSportSel.value === 'efootball')) {
@@ -9543,7 +9624,7 @@ const teb = $('topExportBackupBtn');
                             }
                             await F.setDoc(metaRef, {
                                 name: tName, shortName: tShort, slug: tid, description: '', announcement: '',
-                                sport: newSport, format: 'custom', theme: newTheme, teamPrefix: ($('ntPrefix') ? $('ntPrefix').value.trim() : ''),
+                                sport: newSport, format: ($('ntFormatSel') ? $('ntFormatSel').value : 'custom'), theme: newTheme, teamPrefix: ($('ntPrefix') ? $('ntPrefix').value.trim() : ''),
                                 visibility: isNewPrivate ? 'private' : 'public', status: 'active',
                                 ownerUid: CURRENT_USER.uid, featured: false,
                                 createdAt: Date.now(), updatedAt: Date.now()
@@ -9609,6 +9690,15 @@ const teb = $('topExportBackupBtn');
                     $('myTournList').innerHTML = '<p class="lgs">Could not load tournaments (' + esc(er.code || 'error') + ')</p>';
                 }
             };
+            const renderDiscover = () => {
+                const q = ($('discoverSearch').value || '').toLowerCase();
+                const list = TOURNAMENTS.filter(t => !t.isPrivate && (t.name + ' ' + t.id).toLowerCase().includes(q));
+                $('discoverList').innerHTML = list.length ? list.map(t => '<button type="button" class="btn g2 discover-item" data-id="' + esc(t.id) + '" style="text-align:left">' + esc(t.name) + '<br><small>' + esc(t.shortName || t.id) + '</small></button>').join('') : '<p style="color:var(--mut)">No public tournaments found.</p>';
+                document.querySelectorAll('.discover-item').forEach(b => b.onclick = () => { $('discoverModal').hidden = true; switchTournament(b.dataset.id); });
+            };
+            if ($('discoverBtn')) $('discoverBtn').onclick = () => { $('discoverModal').hidden = false; renderDiscover(); };
+            if ($('discoverClose')) $('discoverClose').onclick = () => { $('discoverModal').hidden = true; };
+            if ($('discoverSearch')) $('discoverSearch').oninput = renderDiscover;
             if ($('shareTournBtn')) $('shareTournBtn').onclick = async () => {
                 const url = location.origin + location.pathname + '#t=' + encodeURIComponent(CURRENT_TID);
                 try { await navigator.clipboard.writeText(url); toast('✓ Tournament link copied', true); }
