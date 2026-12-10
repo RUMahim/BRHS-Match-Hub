@@ -10,6 +10,16 @@ service cloud.firestore {
           'BHiw7zqVYwWr8K0mlWeQZbfklTi1'
         ];
     }
+    match /users/{uid} {
+      allow read: if request.auth != null
+        && (request.auth.uid == uid
+          || request.auth.uid in ['BHiw7zqVYwWr8K0mlWeQZbfklTi1']);
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.role == (uid in ['BHiw7zqVYwWr8K0mlWeQZbfklTi1'] ? 'super_admin' : 'organizer')
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

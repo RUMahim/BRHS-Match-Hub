@@ -2971,7 +2971,7 @@
                     </div>
                     <div id="adm" class="adm"></div>
                     <div id="upd" class="updt"></div>
-                    <button type="button" id="topLoginBtn" class="top-login-btn" style="display:none">🔒 Admin Login</button>
+                    <button type="button" id="topLoginBtn" class="top-login-btn" style="display:none">Organizer Login</button>
                     <button id="pwaBtn" class="pwa-btn" hidden>📲 INSTALL APP</button>
                 </div>
             </header>
@@ -3325,9 +3325,13 @@
         <div class="sh" id="lg" hidden>
             <div class="sheet">
                 <div class="lgh">🔒</div>
-                <h2 class="lgt">ADMIN LOGIN</h2>
-                <p class="lgs">Only for organizers. Sign in to enter results.</p>
+                <h2 class="lgt" id="authTitle">ORGANIZER LOGIN</h2>
+                <p class="lgs" id="authSub">Sign in to create and manage your tournaments.</p>
+                <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn" type="button" id="authLoginTab" style="flex:1">LOGIN</button><button class="btn g2" type="button" id="authRegisterTab" style="flex:1">REGISTER</button></div>
                 <form id="lf">
+                    <label id="authNameWrap" hidden>
+                        Name<input name="n" type="text" autocomplete="name" maxlength="80">
+                    </label>
                     <label>
                         Email<input name="e" type="email" autocomplete="username" required>
                     </label>
@@ -3347,7 +3351,9 @@
                             </button>
                         </div>
                     </label>
-                    <button class="btn" type="submit">LOGIN</button>
+                    <button class="btn" type="submit" id="authSubmitBtn">LOGIN</button>
+                    <button class="btn g2" type="button" id="googleLoginBtn">CONTINUE WITH GOOGLE</button>
+                    <button class="btn g2" type="button" id="forgotPwBtn">FORGOT PASSWORD</button>
                     <button class="btn g2" type="button" id="lcx">CANCEL</button>
                 </form>
             </div>
@@ -3841,6 +3847,8 @@
               , cur = 0;
             let U0 = 0
               , ADMIN = false
+              , CURRENT_USER = null
+              , AUTH_MODE = 'login'
               , MODE = 'live'
               , DB = null
               , AUTH = null
@@ -6922,7 +6930,7 @@ function renderAnnc() {
                 b.style.display = 'block';
             }
 function hdr() {
-                $('adm').textContent = MODE === 'local' ? 'DEMO MODE' : ADMIN ? 'ADMIN MODE' : '';
+                $('adm').textContent = MODE === 'local' ? 'DEMO MODE' : ADMIN ? 'ADMIN MODE' : CURRENT_USER ? 'ORGANIZER: ' + (CURRENT_USER.displayName || CURRENT_USER.email || '') : '';
                 $('upd').textContent = (!navigator.onLine ? 'Offline — showing saved data. ' : '') + (U0 ? 'Last updated ' + new Date(U0).toLocaleString([], {
                     day: 'numeric',
                     month: 'short',
@@ -6932,12 +6940,12 @@ function hdr() {
                 const lgl = $('lgl');
                 if (lgl) {
                     lgl.hidden = MODE === 'local';
-                    lgl.textContent = ADMIN ? 'Admin logout' : 'Admin login';
+                    lgl.textContent = CURRENT_USER ? 'Logout' : 'Organizer login';
                 }
                 const qb = $('adminQuickBar');
                 if (qb) qb.style.display = ADMIN ? 'flex' : 'none';
                 const tlb = $('topLoginBtn');
-                if (tlb) tlb.style.display = (!ADMIN && MODE !== 'local') ? 'inline-block' : 'none';
+                if (tlb) { tlb.style.display = MODE !== 'local' ? 'inline-block' : 'none'; tlb.textContent = CURRENT_USER ? 'Logout' : 'Organizer Login'; }
                 if (typeof updateDefaultLandingBadge === 'function') updateDefaultLandingBadge();
             }
 
@@ -8329,7 +8337,9 @@ function hdr() {
                                 AU = Au;
                                 AUTH = Au.getAuth(app);
                                 AU.onAuthStateChanged(AUTH, u => {
-                                    ADMIN = !!u && (!ADMIN_EMAILS.length || ADMIN_EMAILS.includes(u.email));
+                                    CURRENT_USER = u || null;
+                                    ADMIN = !!u && ADMIN_EMAILS.includes(u.email);
+                                    if (u && DB && F) { try { F.setDoc(F.doc(DB, 'users', u.uid), { displayName: u.displayName || '', email: u.email || '', role: ADMIN ? 'super_admin' : 'organizer', updatedAt: Date.now() }, { merge: true }).catch(() => {}); } catch (_) {} }
                                     try {
                                         if (ADMIN) {
                                             const since = +localStorage.getItem('brhs_admin_since') || Date.now();
@@ -8340,7 +8350,7 @@ function hdr() {
                                                 AU.signOut(AUTH);
                                                 toast('Admin session expired. Log in again.', false);
                                             } else {
-                                                localStorage.setItem('brhs_is_admin', '1');
+                                                localStorage.setItem('brhs_is_admin', '1'); localStorage.setItem('brhs_has_session', '1');
                                                 localStorage.setItem('brhs_admin_since', String(since));
                                             }
                                         } else {
@@ -8377,7 +8387,7 @@ function hdr() {
                                         const countReq = store.count();
                                         countReq.onsuccess = function() {
                                             if (countReq.result > 0) {
-                                                try { localStorage.setItem('brhs_is_admin', '1'); } catch (_) {}
+                                                try { localStorage.setItem('brhs_is_admin', '1'); localStorage.setItem('brhs_has_session', '1'); } catch (_) {}
                                                 window.ensureAuth();
                                             }
                                             db.close();
@@ -8471,7 +8481,7 @@ function hdr() {
             if ($('lgl')) {
                 $('lgl').onclick = e => {
                     e.preventDefault();
-                    if (ADMIN && AUTH) {
+                    if (CURRENT_USER && AUTH) {
                         try { localStorage.removeItem('brhs_is_admin'); } catch(_) {}
                         AU.signOut(AUTH);
                     }
@@ -8482,7 +8492,7 @@ function hdr() {
                 };
             }
             const tlb = $('topLoginBtn');
-            if (tlb) tlb.onclick = () => { if (window.ensureAuth) window.ensureAuth(); resetPwToggle(); $('lg').hidden = false; };
+            if (tlb) tlb.onclick = () => { if (CURRENT_USER && AU && AUTH) { AU.signOut(AUTH); return; } if (window.ensureAuth) window.ensureAuth(); resetPwToggle(); $('lg').hidden = false; };
             const tlob = $('topLogoutBtn');
             if (tlob) tlob.onclick = () => { try { localStorage.removeItem('brhs_is_admin'); } catch(_) {} if (AU && AUTH) AU.signOut(AUTH); };
             
@@ -8549,6 +8559,39 @@ const teb = $('topExportBackupBtn');
                 $('lg').hidden = true
             }
             ;
+
+            const setAuthMode = mode => {
+                AUTH_MODE = mode;
+                const reg = mode === 'register';
+                $('authTitle').textContent = reg ? 'CREATE ORGANIZER ACCOUNT' : 'ORGANIZER LOGIN';
+                $('authSub').textContent = reg ? 'Create an account to run your own tournaments.' : 'Sign in to create and manage your tournaments.';
+                $('authNameWrap').hidden = !reg;
+                $('authSubmitBtn').textContent = reg ? 'CREATE ACCOUNT' : 'LOGIN';
+                $('authLoginTab').className = reg ? 'btn g2' : 'btn';
+                $('authRegisterTab').className = reg ? 'btn' : 'btn g2';
+                $('forgotPwBtn').hidden = reg;
+            };
+            if ($('authLoginTab')) $('authLoginTab').onclick = () => setAuthMode('login');
+            if ($('authRegisterTab')) $('authRegisterTab').onclick = () => setAuthMode('register');
+            if ($('googleLoginBtn')) $('googleLoginBtn').onclick = async () => {
+                if (!AUTH && window.ensureAuth) await window.ensureAuth();
+                if (!AUTH || !AU) { toast('Login service is not ready yet', false); return; }
+                try {
+                    await AU.signInWithPopup(AUTH, new AU.GoogleAuthProvider());
+                    $('lg').hidden = true;
+                    toast('✓ Logged in', true);
+                } catch (er) { toast('Google login failed (' + (er.code || 'error') + ')', false); }
+            };
+            if ($('forgotPwBtn')) $('forgotPwBtn').onclick = async () => {
+                const email = $('lf').elements.e.value.trim();
+                if (!email) { toast('Enter your email first', false); return; }
+                if (!AUTH && window.ensureAuth) await window.ensureAuth();
+                if (!AUTH || !AU) { toast('Login service is not ready yet', false); return; }
+                try {
+                    await AU.sendPasswordResetEmail(AUTH, email);
+                    toast('✓ Password reset email sent', true);
+                } catch (er) { toast('Reset failed (' + (er.code || 'error') + ')', false); }
+            };
             $('lf').onsubmit = async e => {
                 e.preventDefault();
                 if (!AUTH && window.ensureAuth) { await window.ensureAuth(); }
@@ -8558,13 +8601,21 @@ const teb = $('topExportBackupBtn');
                 }
                 const f = e.target.elements;
                 try {
-                    await AU.signInWithEmailAndPassword(AUTH, f.e.value.trim(), f.p.value);
+                    if (AUTH_MODE === 'register') {
+                        const cred = await AU.createUserWithEmailAndPassword(AUTH, f.e.value.trim(), f.p.value);
+                        if (f.n.value.trim()) await AU.updateProfile(cred.user, { displayName: f.n.value.trim() });
+                        await AU.sendEmailVerification(cred.user);
+                        toast('✓ Account created. Verify your email to create tournaments.', true);
+                    } else {
+                        await AU.signInWithEmailAndPassword(AUTH, f.e.value.trim(), f.p.value);
+                        toast('✓ Logged in', true);
+                    }
                     resetPwToggle();
                     $('lg').hidden = true;
                     e.target.reset();
-                    toast('✓ Logged in as admin', true)
+                    setAuthMode('login');
                 } catch (er) {
-                    toast('Login failed (' + (er.code || 'error') + ')', false)
+                    toast((AUTH_MODE === 'register' ? 'Registration failed (' : 'Login failed (') + (er.code || 'error') + ')', false)
                 }
             }
             ;
