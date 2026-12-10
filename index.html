@@ -2971,7 +2971,8 @@
                     </div>
                     <div id="adm" class="adm"></div>
                     <div id="upd" class="updt"></div>
-                    <button type="button" id="shareTournBtn" class="top-login-btn">Share Tournament</button>
+                    <button type="button" id="discoverBtn" class="top-login-btn">Discover</button>
+                    <button type="button" id="shareTournBtn" class="top-login-btn">Share</button>
                     <button type="button" id="myTournBtn" class="top-login-btn" style="display:none">My Tournaments</button>
                     <button type="button" id="topLoginBtn" class="top-login-btn" style="display:none">Organizer Login</button>
                     <button id="pwaBtn" class="pwa-btn" hidden>📲 INSTALL APP</button>
@@ -3417,11 +3418,23 @@
                         <select id="ntFormatSel" style="font-weight:700">
                             <option value="group_knockout">Group Stage + Knockout</option>
                             <option value="league">League (Round Robin)</option>
+                            <option value="double_league">Double League (Home & Away)</option>
                             <option value="league_playoff">League + Playoffs (Top 4)</option>
                             <option value="knockout">Knockout Only</option>
                             <option value="manual">Friendly / Manual Fixtures</option>
+                            <option value="custom">Custom Format</option>
                         </select>
                         <span id="ntFormatHint" style="font-size:11px;color:var(--mut);font-weight:500">Teams play in groups, then qualifiers enter knockout rounds.</span>
+                        <span id="ntFormatCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px">
+                            <button type="button" data-format="group_knockout" class="btn g2 nt-format-card">Group + Knockout</button>
+                            <button type="button" data-format="league" class="btn g2 nt-format-card">League</button>
+                            <button type="button" data-format="league_playoff" class="btn g2 nt-format-card">League + Playoffs</button>
+                            <button type="button" data-format="knockout" class="btn g2 nt-format-card">Knockout</button>
+                            <button type="button" data-format="double_league" class="btn g2 nt-format-card">Double League</button>
+                            <button type="button" data-format="manual" class="btn g2 nt-format-card">Friendly / Manual</button>
+                            <button type="button" data-format="custom" class="btn g2 nt-format-card">Custom</button>
+                        </span>
+                        <span id="ntSummary" style="display:block;margin-top:8px;padding:10px 12px;background:#FBF6E9;border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--mut)"></span>
                     </label>
                     <div class="two">
                         <label>
@@ -3481,6 +3494,7 @@
                                 Advancing per Group
                                 <select id="ntAdvanceCount">
                                     <option value="2">Top 2 (Champion & Runner-up)</option>
+                                    <option value="8">Top 8</option>
                                     <option value="4">Top 4</option>
                                     <option value="1">Top 1</option>
                                 </select>
@@ -8850,11 +8864,30 @@ const teb = $('topExportBackupBtn');
                 const f = ntFormatSel.value;
                 const hint = $('ntFormatHint');
                 if (f === 'league') { $('ntGroupCount').value='1'; $('ntGroupMatchModel').value='round_robin'; $('ntKnockoutModel').value='none'; hint.textContent='Every team plays each other once. Top of the table wins.'; }
+                else if (f === 'double_league') { $('ntGroupCount').value='1'; $('ntGroupMatchModel').value='double_round_robin'; $('ntKnockoutModel').value='none'; hint.textContent='Every team plays each other home and away.'; }
+                else if (f === 'custom') { hint.textContent='Customize groups, matches, qualifiers and knockout below. Example: 4-team league, Top 2, Final.'; }
                 else if (f === 'league_playoff') { $('ntGroupCount').value='1'; $('ntGroupMatchModel').value='round_robin'; $('ntKnockoutModel').value='playoff4'; hint.textContent='League table first, then top 4 enter semi-finals.'; }
                 else if (f === 'knockout') { $('ntGroupCount').value='1'; $('ntGroupMatchModel').value='manual_only'; $('ntKnockoutModel').value='knockout_only'; hint.textContent='Single elimination. Lose once and you are out.'; }
                 else if (f === 'manual') { $('ntGroupMatchModel').value='manual_only'; $('ntKnockoutModel').value='none'; hint.textContent='Add friendly or custom matches yourself.'; }
                 else { $('ntGroupCount').value='4'; $('ntAdvanceCount').value='2'; $('ntGroupMatchModel').value='round_robin'; $('ntKnockoutModel').value='auto'; hint.textContent='Teams play in groups, then qualifiers enter knockout rounds.'; }
             };
+            const updateNtSummary = () => {
+                const teams = ($('ntTeamsInput') ? $('ntTeamsInput').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean) : []);
+                const fmt = $('ntFormatSel') ? $('ntFormatSel').selectedOptions[0].textContent : '';
+                if ($('ntSummary')) $('ntSummary').textContent = fmt + ' · ' + teams.length + ' teams · ' + ($('ntGroupCount') ? $('ntGroupCount').value : '1') + ' group(s) · Top ' + ($('ntAdvanceCount') ? $('ntAdvanceCount').value : '2') + ' qualify';
+                document.querySelectorAll('.nt-format-card').forEach(b => {
+                    const active = $('ntFormatSel') && b.dataset.format === $('ntFormatSel').value;
+                    b.style.background = active ? 'var(--gold)' : '';
+                    b.style.color = active ? '#fff' : '';
+                });
+            };
+            document.querySelectorAll('.nt-format-card').forEach(b => b.onclick = () => { $('ntFormatSel').value = b.dataset.format; $('ntFormatSel').onchange(); updateNtSummary(); });
+            ['ntTeamsInput','ntGroupCount','ntFormatSel'].forEach(id => { if ($(id)) $(id).addEventListener('input', updateNtSummary); if ($(id)) $(id).addEventListener('change', updateNtSummary); });
+            if ($('ntTitle')) $('ntTitle').addEventListener('input', () => {
+                if (!$('ntId').dataset.touched) $('ntId').value = $('ntTitle').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+            });
+            if ($('ntId')) $('ntId').addEventListener('input', () => { $('ntId').dataset.touched = '1'; });
+            updateNtSummary();
             const ntPresetSel = $('ntPresetSel');
             const applyTournamentPreset = (presetKey) => {
                 if (presetKey === 'efootball_8' || (presetKey === 'custom' && ntSportSel && ntSportSel.value === 'efootball')) {
@@ -9657,6 +9690,15 @@ const teb = $('topExportBackupBtn');
                     $('myTournList').innerHTML = '<p class="lgs">Could not load tournaments (' + esc(er.code || 'error') + ')</p>';
                 }
             };
+            const renderDiscover = () => {
+                const q = ($('discoverSearch').value || '').toLowerCase();
+                const list = TOURNAMENTS.filter(t => !t.isPrivate && (t.name + ' ' + t.id).toLowerCase().includes(q));
+                $('discoverList').innerHTML = list.length ? list.map(t => '<button type="button" class="btn g2 discover-item" data-id="' + esc(t.id) + '" style="text-align:left">' + esc(t.name) + '<br><small>' + esc(t.shortName || t.id) + '</small></button>').join('') : '<p style="color:var(--mut)">No public tournaments found.</p>';
+                document.querySelectorAll('.discover-item').forEach(b => b.onclick = () => { $('discoverModal').hidden = true; switchTournament(b.dataset.id); });
+            };
+            if ($('discoverBtn')) $('discoverBtn').onclick = () => { $('discoverModal').hidden = false; renderDiscover(); };
+            if ($('discoverClose')) $('discoverClose').onclick = () => { $('discoverModal').hidden = true; };
+            if ($('discoverSearch')) $('discoverSearch').oninput = renderDiscover;
             if ($('shareTournBtn')) $('shareTournBtn').onclick = async () => {
                 const url = location.origin + location.pathname + '#t=' + encodeURIComponent(CURRENT_TID);
                 try { await navigator.clipboard.writeText(url); toast('✓ Tournament link copied', true); }
