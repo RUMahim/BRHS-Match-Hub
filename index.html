@@ -822,6 +822,7 @@
                 align-items: stretch
             }
 
+            .bk-tree-compact { min-width: 560px; }
             .bk-col {
                 flex: 1;
                 display: flex;
@@ -4295,16 +4296,15 @@ function renderBracket() {
                 let treeCols = '';
 
                 // Quarter Finals Column (if QF matches exist)
-                if (qf.length >= 4) {
-                    const qf2 = qf[1] ? qf[1][1] : 18;
-                    const qf4 = qf[3] ? qf[3][1] : 20;
-                    const qf1 = qf[0] ? qf[0][1] : 17;
-                    const qf3 = qf[2] ? qf[2][1] : 19;
+                if (qf.length) {
+                    const sfRefs = sf.flatMap(([f]) => [f[1], f[2]]).map(v => /^W(\d+)$/.test(v || '') ? +v.slice(1) : null).filter(n => qf.some(([,qn]) => qn === n));
+                    const qfOrder = [...new Set([...sfRefs, ...qf.map(([,n]) => n)])];
+                    const qfPairs = [];
+                    for (let i = 0; i < qfOrder.length; i += 2) qfPairs.push(qfOrder.slice(i, i + 2));
                     treeCols += '<div class="bk-col">'
                         + '<div class="bk-col-hdr">QUARTER FINALS</div>'
                         + '<div class="bk-col-body">'
-                        + '<div class="bk-pair">' + renderBkCard(qf2, 'QF 2') + renderBkCard(qf4, 'QF 4') + '</div>'
-                        + '<div class="bk-pair">' + renderBkCard(qf1, 'QF 1') + renderBkCard(qf3, 'QF 3') + '</div>'
+                        + qfPairs.map(pair => '<div class="bk-pair">' + pair.map(n => renderBkCard(n, 'QF ' + (qf.findIndex(([,qn]) => qn === n) + 1))).join('') + '</div>').join('')
                         + '</div>'
                         + '</div>'
                         + '<div class="bk-conn-col">'
@@ -4317,14 +4317,13 @@ function renderBracket() {
                 }
 
                 // Semi Finals Column
-                if (sf.length >= 2) {
-                    const sf1 = sf[0] ? sf[0][1] : 21;
-                    const sf2 = sf[1] ? sf[1][1] : 22;
+                if (sf.length) {
+                    const fnRefs = fn.flatMap(([f]) => [f[1], f[2]]).map(v => /^W(\d+)$/.test(v || '') ? +v.slice(1) : null).filter(n => sf.some(([,sn]) => sn === n));
+                    const sfOrder = [...new Set([...fnRefs, ...sf.map(([,n]) => n)])];
                     treeCols += '<div class="bk-col">'
                         + '<div class="bk-col-hdr">SEMI FINALS</div>'
                         + '<div class="bk-col-body">'
-                        + '<div class="bk-item-wrap">' + renderBkCard(sf1, 'SF 1') + '</div>'
-                        + '<div class="bk-item-wrap">' + renderBkCard(sf2, 'SF 2') + '</div>'
+                        + sfOrder.map(n => '<div class="bk-item-wrap">' + renderBkCard(n, 'SF ' + (sf.findIndex(([,sn]) => sn === n) + 1)) + '</div>').join('')
                         + '</div>'
                         + '</div>'
                         + '<div class="bk-conn-col">'
@@ -4337,11 +4336,11 @@ function renderBracket() {
 
                 // Grand Final Column
                 if (fn.length >= 1) {
-                    const fn1 = fn[0] ? fn[0][1] : 23;
+                    const fnOrder = fn.map(([,n]) => n);
                     treeCols += '<div class="bk-col">'
                         + '<div class="bk-col-hdr">GRAND FINAL</div>'
                         + '<div class="bk-col-body">'
-                        + '<div class="bk-item-wrap">' + renderBkCard(fn1, 'FINAL') + '</div>'
+                        + '<div class="bk-item-wrap">' + fnOrder.map(n => renderBkCard(n, 'FINAL')).join('') + '</div>'
                         + '</div>'
                         + '</div>'
                         + '<div class="bk-conn-col" style="width:24px">'
@@ -4362,7 +4361,7 @@ function renderBracket() {
 
                 bv.innerHTML = '<div class="bk-wrap">'
                     + '<div class="bk-scroll-hint">⇄ Swipe horizontally to view full tournament bracket</div>'
-                    + '<div class="bk-tree">' + treeCols + '</div>'
+                    + '<div class="bk-tree' + (qf.length ? '' : ' bk-tree-compact') + '">' + treeCols + '</div>'
                     + '</div>';
             }
 
