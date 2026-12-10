@@ -4081,6 +4081,7 @@
                     if (gKey) {
                         const r = rank(gKey);
                         const teamObj = (r && r[rankIdx]) ? r[rankIdx] : null;
+                        if (gDone(gKey) && getGroupTie(gKey) && !(TB && TB[gKey])) return null;
                         return (gDone(gKey) && teamObj) ? teamDisp(teamObj.t) : null;
                     }
                 }
@@ -4643,6 +4644,14 @@ function renderBracket() {
                 if (!ADMIN && curMeta && curMeta.isPrivate) {
                     $('ml').innerHTML = '<div style="text-align:center;padding:48px 16px;color:var(--mut);background:#FFFFFF;border:1px solid var(--line);border-radius:12px;margin:20px 0"><div style="font-size:36px;margin-bottom:8px">🔒</div><b style="color:var(--gold);font-size:15px">PRIVATE TOURNAMENT</b><p style="margin:8px 0 0;font-size:12px">This tournament is currently private. Only administrators can view its matches and results.</p></div>';
                     if ($('bracketView')) $('bracketView').innerHTML = '';
+                    ['s','t','c','q'].forEach(id => { if ($(id)) $(id).innerHTML = ''; });
+                    ['cM','cG'].forEach(id => { if ($(id)) $(id).textContent = '0'; });
+                    ['cT','cA'].forEach(id => { if ($(id)) $(id).textContent = '-'; });
+                    if ($('heroTitle')) $('heroTitle').textContent = 'Match Hub';
+                    if ($('heroChamp')) $('heroChamp').textContent = TOURNAMENT_SHORT || 'Tournament';
+                    if ($('heroSub')) $('heroSub').textContent = 'This tournament is private.';
+                    if ($('heroArt')) $('heroArt').style.display = 'none';
+                    if ($('heroFinalBtn')) $('heroFinalBtn').style.display = 'none';
                     return;
                 }
                 const isFriendlyMode = (CURRENT_TID === 'friendlies');
@@ -7527,13 +7536,17 @@ function hdr() {
                 CURRENT_TID = tid;
                 isInitialSnapshot = true;
                 prevMatchScores = null;
-                if (tid === 'friendlies') {
-                    FX = [];
-                    R = {};
-                    G = {};
-                    TB = {};
-                    ANNC = '';
-                }
+                flt = 'all';
+                batchFlt = 'all';
+                sqBatchFlt = 'all';
+                document.querySelectorAll('#fl button').forEach(b => b.classList.toggle('on', b.dataset.f === 'all'));
+                FX = [];
+                R = {};
+                G = {};
+                SQ = {};
+                TB = {};
+                ANNC = '';
+                TOURNAMENT_PREFIX = tid === 'season3' ? 'BRHS ' : '';
                 try { localStorage.setItem('brhs_active_tournament', tid); } catch (_) {}
                 try {
                     const newHash = '#t=' + tid;
@@ -7649,6 +7662,7 @@ function hdr() {
                 if (!DB || !F) return;
 
                 unsubTournDoc = F.onSnapshot(F.doc(DB, 'hub', tid), s => {
+                    if (tid !== CURRENT_TID) return;
                     if (s.exists()) {
                         try {
                             const st = JSON.parse(s.data().json);
@@ -7703,21 +7717,18 @@ function hdr() {
                                 }
                             } else {
                                 R = st.R || {};
-                                if (st.G) G = st.G;
-                                else if (tid === 'season3') G = DEFAULT_G;
+                                G = st.G || (tid === 'season3' ? DEFAULT_G : {});
 
-                                if (st.FX) FX = tid === 'season3' ? repairSeason3Fixtures(st.FX) : normalizeFixtureKnockoutTokens(st.FX);
-                                else if (tid === 'season3') FX = DEFAULT_FX;
+                                FX = st.FX ? (tid === 'season3' ? repairSeason3Fixtures(st.FX) : normalizeFixtureKnockoutTokens(st.FX)) : (tid === 'season3' ? DEFAULT_FX : []);
 
-                                if (st.name) TOURNAMENT_NAME = st.name;
-                                if (st.shortName) TOURNAMENT_SHORT = st.shortName;
+                                TOURNAMENT_NAME = st.name || (tid === 'season3' ? DEFAULT_TOURNAMENT_NAME : 'Tournament ' + tid);
+                                TOURNAMENT_SHORT = st.shortName || (tid === 'season3' ? DEFAULT_TOURNAMENT_SHORT : tid);
                                 if (st.teamPrefix !== undefined) TOURNAMENT_PREFIX = st.teamPrefix;
                                 else if (tid === 'season3') TOURNAMENT_PREFIX = 'BRHS ';
                                 else TOURNAMENT_PREFIX = '';
-                                if (st.SQ) SQ = st.SQ; else SQ = {};
-                                if (st.TB) TB = st.TB; else TB = {};
-                                if (st.annc !== undefined) ANNC = st.annc;
-                                else if (tid === 'season3') ANNC = DEFAULT_ANNC;
+                                SQ = st.SQ || {};
+                                TB = st.TB || {};
+                                ANNC = st.annc !== undefined ? st.annc : (tid === 'season3' ? DEFAULT_ANNC : '');
 
                                 U0 = s.data().u || 0;
                             }
