@@ -2913,6 +2913,17 @@
             .admin-landing-badge{justify-content:center;text-align:center;white-space:nowrap;min-height:34px;box-sizing:border-box}
             .admin-quick-actions .admin-btn{color:#3d2f0a}
             @media(max-width:520px){.hero-champ{font-size:clamp(44px,13vw,64px)!important;white-space:nowrap;line-height:1.05}.admin-landing-badge{width:100%;font-size:11px!important}}
+            @media(max-width:720px){
+              nav{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+              .w{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+              nav button{font-size:9.5px;min-width:0}
+              .sw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+              .sw table{min-width:520px}
+              .sw th:first-child,.sw td:first-child{position:sticky;left:0;background:#fff;z-index:1}
+              .sheet{max-height:92dvh;overflow-y:auto}
+              input,select,textarea{font-size:16px}
+            }
+            @media(max-width:360px){nav button{font-size:8.5px}.hero-btn{font-size:12px;padding:12px 6px}}
 </style>
     </head>
     <body>
@@ -4382,7 +4393,7 @@ function renderBracket() {
                     const r = R[n];
                     ['a', 'b'].forEach(s => {
                         const t = nm(n, s);
-                        if (!t.includes(batch) && f[s == 'a' ? 1 : 2] != batch) return;
+                        if (t !== batch && t !== teamDisp(batch)) return;
                         // Goals
                         const ga = s === 'a' ? r.ga : r.gb;
                         (ga || []).forEach(g => { players[g[0].trim()] = true });
@@ -4415,7 +4426,7 @@ function renderBracket() {
                     const r = R[n];
                     ['a', 'b'].forEach(s => {
                         const t = nm(n, s);
-                        if (!t.includes(batch) && f[s == 'a' ? 1 : 2] != batch) return;
+                        if (t !== batch && t !== teamDisp(batch)) return;
                         played++;
                         const sf = s === 'a' ? r.sa : r.sb;
                         const so = s === 'a' ? r.sb : r.sa;
@@ -4454,7 +4465,7 @@ function renderBracket() {
                     const r = R[n];
                     ['a', 'b'].forEach(s => {
                         const t = nm(n, s);
-                        if (!t.includes(batch) && f[s == 'a' ? 1 : 2] != batch) return;
+                        if (t !== batch && t !== teamDisp(batch)) return;
                         const g = s === 'a' ? r.ga : r.gb;
                         (g || []).forEach(x => { if (x[0].toLowerCase() === pn) goals += x[1] });
                         const a = s === 'a' ? r.aa : r.ab;
@@ -4688,7 +4699,7 @@ function renderBracket() {
                         const a = nm(n, 'a').toLowerCase();
                         const b = nm(n, 'b').toLowerCase();
                         const target = batchFlt.toLowerCase();
-                        const inMatch = a.includes(target) || b.includes(target) || f[1] == batchFlt || f[2] == batchFlt;
+                        const inMatch = a === target || b === target || a === teamDisp(batchFlt).toLowerCase() || b === teamDisp(batchFlt).toLowerCase();
                         if (!inMatch) return;
                     }
                     matchCnt++;
@@ -4717,7 +4728,7 @@ function renderBracket() {
                     const a = nm(n, 'a').toLowerCase();
                     const b = nm(n, 'b').toLowerCase();
                     const target = batchFlt.toLowerCase();
-                    return a.includes(target) || b.includes(target) || FX[n - 1][1] == batchFlt || FX[n - 1][2] == batchFlt;
+                    return a === target || b === target || a === teamDisp(batchFlt).toLowerCase() || b === teamDisp(batchFlt).toLowerCase();
                 });
                 if (LV.length)
                     out = LV.map(n => '<div class="lvb"><span class="lvd"></span>' + (R[n].ht ? 'HALF TIME' : 'LIVE NOW') + ' · ' + esc(nm(n, 'a')) + ' ' + R[n].sa + ' – ' + R[n].sb + ' ' + esc(nm(n, 'b')) + '</div>').join('') + out;
@@ -4790,7 +4801,7 @@ function renderBracket() {
                         const r = R[n];
                         ['a', 'b'].forEach(s => {
                             const t = nm(n, s);
-                            if (!t.includes(b) && f[s === 'a' ? 1 : 2] !== b) return;
+                            if (t !== b && t !== teamDisp(b)) return;
                             played++;
                             const so = s === 'a' ? r.sb : r.sa;
                             ga += so;
@@ -6202,7 +6213,7 @@ function renderBracket() {
                             const r = R[n];
                             ['a', 'b'].forEach(s => {
                                 const t = nm(n, s);
-                                if (!t.includes(b) && f[s === 'a' ? 1 : 2] !== b) return;
+                                if (t !== b && t !== teamDisp(b)) return;
                                 played++;
                                 const so = s === 'a' ? r.sb : r.sa;
                                 ga += so;
@@ -6537,8 +6548,8 @@ function openEdit(n) {
                 if (F.vn) F.vn.value = f[4] || '';
 
                 const updateEditHeaders = () => {
-                    const currentNameA = nm(n, 'a');
-                    const currentNameB = nm(n, 'b');
+                    const currentNameA = selA && selA.value ? (resolve(selA.value) || lab(selA.value)) : nm(n, 'a');
+                    const currentNameB = selB && selB.value ? (resolve(selB.value) || lab(selB.value)) : nm(n, 'b');
                     const la = $('lblScoreA'); if (la) la.textContent = 'Score – ' + currentNameA;
                     const lb = $('lblScoreB'); if (lb) lb.textContent = 'Score – ' + currentNameB;
                     const lsa = $('lblScorerA'); if (lsa) lsa.textContent = '⚽ Scorers – ' + currentNameA;
@@ -6551,26 +6562,8 @@ function openEdit(n) {
                     const lrb = $('lblRedB'); if (lrb) lrb.textContent = '🟥 Red – ' + currentNameB;
                 };
 
-                if (selA) selA.onchange = () => {
-                    const val = selA.value;
-                    if (isKnockoutRef(val)) {
-                        FX[n - 1][1] = val;
-                        delete r.ta;
-                    } else {
-                        r.ta = teamDisp(val);
-                    }
-                    updateEditHeaders();
-                };
-                if (selB) selB.onchange = () => {
-                    const val = selB.value;
-                    if (isKnockoutRef(val)) {
-                        FX[n - 1][2] = val;
-                        delete r.tb;
-                    } else {
-                        r.tb = teamDisp(val);
-                    }
-                    updateEditHeaders();
-                };
+                if (selA) selA.onchange = updateEditHeaders;
+                if (selB) selB.onchange = updateEditHeaders;
                 updateEditHeaders();
                 populatePlayerPickers(n);
                 F.sa.value = r.done || r.live ? r.sa : '';
