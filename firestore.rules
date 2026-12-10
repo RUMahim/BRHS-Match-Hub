@@ -4,11 +4,16 @@ service cloud.firestore {
     match /hub/{doc} {
       allow read: if doc == 'tournaments'
         || resource.data.get('isPrivate', false) != true
-        || (request.auth != null && request.auth.uid in ['BHiw7zqVYwWr8K0mlWeQZbfklTi1']);
+        || (request.auth != null && request.auth.uid in ['BHiw7zqVYwWr8K0mlWeQZbfklTi1'])
+        || (request.auth != null
+          && exists(/databases/$(database)/documents/tournaments/$(doc))
+          && get(/databases/$(database)/documents/tournaments/$(doc)).data.ownerUid == request.auth.uid);
       allow write: if request.auth != null
-        && request.auth.uid in [
-          'BHiw7zqVYwWr8K0mlWeQZbfklTi1'
-        ];
+        && (request.auth.uid in ['BHiw7zqVYwWr8K0mlWeQZbfklTi1']
+          || (doc != 'tournaments'
+            && request.auth.token.email_verified == true
+            && exists(/databases/$(database)/documents/tournaments/$(doc))
+            && get(/databases/$(database)/documents/tournaments/$(doc)).data.ownerUid == request.auth.uid));
     }
     match /users/{uid} {
       allow read: if request.auth != null
@@ -19,6 +24,26 @@ service cloud.firestore {
         && request.resource.data.role == (uid in ['BHiw7zqVYwWr8K0mlWeQZbfklTi1'] ? 'super_admin' : 'organizer')
         && request.resource.data.email == request.auth.token.email;
       allow delete: if false;
+    }
+    match /tournaments/{tid} {
+      allow read: if (resource.data.visibility == 'public' && resource.data.status == 'active')
+        || (request.auth != null && (resource.data.ownerUid == request.auth.uid
+          || request.auth.uid in ['BHiw7zqVYwWr8K0mlWeQZbfklTi1']));
+      allow create: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.slug == tid
+        && request.resource.data.status == 'active'
+        && request.resource.data.featured == false;
+      allow update: if request.auth != null
+        && (request.auth.uid in ['BHiw7zqVYwWr8K0mlWeQZbfklTi1']
+          || (resource.data.ownerUid == request.auth.uid
+            && request.resource.data.ownerUid == resource.data.ownerUid
+            && request.resource.data.slug == resource.data.slug
+            && request.resource.data.featured == resource.data.featured));
+      allow delete: if request.auth != null
+        && (resource.data.ownerUid == request.auth.uid
+          || request.auth.uid in ['BHiw7zqVYwWr8K0mlWeQZbfklTi1']);
     }
     match /{document=**} {
       allow read, write: if false;

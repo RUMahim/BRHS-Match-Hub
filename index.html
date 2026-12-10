@@ -2971,6 +2971,7 @@
                     </div>
                     <div id="adm" class="adm"></div>
                     <div id="upd" class="updt"></div>
+                    <button type="button" id="myTournBtn" class="top-login-btn" style="display:none">My Tournaments</button>
                     <button type="button" id="topLoginBtn" class="top-login-btn" style="display:none">Organizer Login</button>
                     <button id="pwaBtn" class="pwa-btn" hidden>📲 INSTALL APP</button>
                 </div>
@@ -3356,6 +3357,16 @@
                     <button class="btn g2" type="button" id="forgotPwBtn">FORGOT PASSWORD</button>
                     <button class="btn g2" type="button" id="lcx">CANCEL</button>
                 </form>
+            </div>
+        </div>
+        <div class="sh" id="myTournModal" hidden>
+            <div class="sheet" style="max-width:560px;max-height:92vh;overflow-y:auto">
+                <div class="lgh">🏆</div>
+                <h2 class="lgt">MY TOURNAMENTS</h2>
+                <p class="lgs">Tournaments you own and manage.</p>
+                <div id="myTournList" style="display:grid;gap:10px;margin:14px 0"></div>
+                <button class="btn" type="button" id="myTournNewBtn">➕ NEW TOURNAMENT</button>
+                <button class="btn g2" type="button" id="myTournCloseBtn">CLOSE</button>
             </div>
         </div>
         <div class="sh" id="anm" hidden>
@@ -3848,6 +3859,8 @@
             let U0 = 0
               , ADMIN = false
               , CURRENT_USER = null
+              , SUPER_ADMIN = false
+              , CURRENT_OWNER_UID = ''
               , AUTH_MODE = 'login'
               , MODE = 'live'
               , DB = null
@@ -6930,7 +6943,7 @@ function renderAnnc() {
                 b.style.display = 'block';
             }
 function hdr() {
-                $('adm').textContent = MODE === 'local' ? 'DEMO MODE' : ADMIN ? 'ADMIN MODE' : CURRENT_USER ? 'ORGANIZER: ' + (CURRENT_USER.displayName || CURRENT_USER.email || '') : '';
+                $('adm').textContent = MODE === 'local' ? 'DEMO MODE' : SUPER_ADMIN ? 'ADMIN MODE' : CURRENT_USER ? 'ORGANIZER: ' + (CURRENT_USER.displayName || CURRENT_USER.email || '') : '';
                 $('upd').textContent = (!navigator.onLine ? 'Offline — showing saved data. ' : '') + (U0 ? 'Last updated ' + new Date(U0).toLocaleString([], {
                     day: 'numeric',
                     month: 'short',
@@ -6944,6 +6957,10 @@ function hdr() {
                 }
                 const qb = $('adminQuickBar');
                 if (qb) qb.style.display = ADMIN ? 'flex' : 'none';
+                const mtb = $('myTournBtn');
+                if (mtb) mtb.style.display = CURRENT_USER && MODE !== 'local' ? 'inline-block' : 'none';
+                const slb = $('topSetLandingBtn');
+                if (slb) slb.style.display = SUPER_ADMIN ? '' : 'none';
                 const tlb = $('topLoginBtn');
                 if (tlb) { tlb.style.display = MODE !== 'local' ? 'inline-block' : 'none'; tlb.textContent = CURRENT_USER ? 'Logout' : 'Organizer Login'; }
                 if (typeof updateDefaultLandingBadge === 'function') updateDefaultLandingBadge();
@@ -7708,6 +7725,14 @@ function hdr() {
                 prevMatchScores = null;
                 if (!DB || !F) return;
 
+                CURRENT_OWNER_UID = '';
+                ADMIN = SUPER_ADMIN;
+                F.getDoc(F.doc(DB, 'tournaments', tid)).then(meta => {
+                    if (tid !== CURRENT_TID) return;
+                    CURRENT_OWNER_UID = meta.exists() ? (meta.data().ownerUid || '') : '';
+                    ADMIN = SUPER_ADMIN || (!!CURRENT_USER && CURRENT_OWNER_UID === CURRENT_USER.uid);
+                    hdr(); render();
+                }).catch(() => {});
                 unsubTournDoc = F.onSnapshot(F.doc(DB, 'hub', tid), s => {
                     if (tid !== CURRENT_TID) return;
                     if (s.exists()) {
@@ -8263,7 +8288,7 @@ function hdr() {
                             return r && r.live && !r.done;
                         });
 
-                        if (liveMatchNums.length > 0) {
+                        if (SUPER_ADMIN && liveMatchNums.length > 0) {
                             const lmR = remoteR[liveMatchNums[0]];
                             const mIdx = parseInt(liveMatchNums[0], 10);
                             const fRow = remoteFX && remoteFX[mIdx - 1];
@@ -8286,7 +8311,7 @@ function hdr() {
                                 updated: u
                             };
                             tx.set(regRef, { liveMatch: livePayload }, { merge: true });
-                        } else if (regData && regData.liveMatch && regData.liveMatch.tid === tid) {
+                        } else if (SUPER_ADMIN && regData && regData.liveMatch && regData.liveMatch.tid === tid) {
                             tx.set(regRef, { liveMatch: null }, { merge: true });
                         }
                     });
@@ -8338,10 +8363,11 @@ function hdr() {
                                 AUTH = Au.getAuth(app);
                                 AU.onAuthStateChanged(AUTH, u => {
                                     CURRENT_USER = u || null;
-                                    ADMIN = !!u && ADMIN_EMAILS.includes(u.email);
-                                    if (u && DB && F) { try { F.setDoc(F.doc(DB, 'users', u.uid), { displayName: u.displayName || '', email: u.email || '', role: ADMIN ? 'super_admin' : 'organizer', updatedAt: Date.now() }, { merge: true }).catch(() => {}); } catch (_) {} }
+                                    SUPER_ADMIN = !!u && ADMIN_EMAILS.includes(u.email);
+                                    ADMIN = SUPER_ADMIN || (!!u && CURRENT_OWNER_UID === u.uid);
+                                    if (u && DB && F) { try { F.setDoc(F.doc(DB, 'users', u.uid), { displayName: u.displayName || '', email: u.email || '', role: SUPER_ADMIN ? 'super_admin' : 'organizer', updatedAt: Date.now() }, { merge: true }).catch(() => {}); } catch (_) {} }
                                     try {
-                                        if (ADMIN) {
+                                        if (SUPER_ADMIN) {
                                             const since = +localStorage.getItem('brhs_admin_since') || Date.now();
                                             if (Date.now() - since > 7 * 24 * 60 * 60 * 1000) {
                                                 localStorage.removeItem('brhs_is_admin');
@@ -8704,7 +8730,7 @@ const teb = $('topExportBackupBtn');
             const tslb = $('topSetLandingBtn');
             if (tslb) {
                 tslb.onclick = () => {
-                    if (!ADMIN) return;
+                    if (!SUPER_ADMIN) return;
                     setDefaultLandingTournament(CURRENT_TID);
                 };
             }
@@ -8714,7 +8740,8 @@ const teb = $('topExportBackupBtn');
             const tnBtn = $('topNewTournBtn');
             if (tnBtn) {
                 tnBtn.onclick = () => {
-                    if (!ADMIN) { toast('Admin login required', false); return; }
+                    if (!CURRENT_USER) { toast('Organizer login required', false); return; }
+                    if (!SUPER_ADMIN && !CURRENT_USER.emailVerified) { toast('Verify your email before creating a tournament', false); return; }
                     resetNewTournForm();
                     $('ntm').hidden = false;
                 };
@@ -9209,6 +9236,7 @@ const teb = $('topExportBackupBtn');
                                 docData.archived = isArchived;
                                 docData.isPrivate = isPrivate;
                                 tx.set(docRef, { json: JSON.stringify(docData), isPrivate, u: Date.now() }, { merge: true });
+                                tx.set(F.doc(DB, 'tournaments', CURRENT_TID), { name: newTitle, shortName: newShort, teamPrefix: newPfx, visibility: isPrivate ? 'private' : 'public', status: isArchived ? 'archived' : 'active', updatedAt: Date.now() }, { merge: true });
 
                                 let currentList = [...TOURNAMENTS];
                                 if (regSnap.exists() && Array.isArray(regSnap.data().list)) {
@@ -9231,7 +9259,7 @@ const teb = $('topExportBackupBtn');
                                     try { localStorage.setItem('brhs_default_landing_tid', CURRENT_TID); } catch (_) {}
                                     updateDefaultLandingBadge();
                                 }
-                                tx.set(regRef, regUpdate, { merge: true });
+                                if (SUPER_ADMIN) tx.set(regRef, regUpdate, { merge: true });
                                 TOURNAMENTS = currentList;
                             });
                         }
@@ -9276,8 +9304,10 @@ const teb = $('topExportBackupBtn');
                         } else {
                             // Delete document from Firestore
                             await F.deleteDoc(F.doc(DB, 'hub', tidToDelete));
+                            try { await F.deleteDoc(F.doc(DB, 'tournaments', tidToDelete)); } catch (_) {}
 
                             // Update registry in Firestore
+                            if (SUPER_ADMIN) {
                             const regRef = F.doc(DB, 'hub', 'tournaments');
                             await F.runTransaction(DB, async tx => {
                                 const regSnap = await tx.get(regRef);
@@ -9288,6 +9318,7 @@ const teb = $('topExportBackupBtn');
                                 tx.set(regRef, { list: currentList, u: Date.now() });
                                 TOURNAMENTS = currentList;
                             });
+                            }
                         }
 
                         try {
@@ -9396,7 +9427,8 @@ const teb = $('topExportBackupBtn');
             if (ntfForm) {
                 ntfForm.onsubmit = async e => {
                     e.preventDefault();
-                    if (!ADMIN) { toast('Admin login required', false); return; }
+                    if (!CURRENT_USER) { toast('Organizer login required', false); return; }
+                    if (!SUPER_ADMIN && !CURRENT_USER.emailVerified) { toast('Verify your email before creating a tournament', false); return; }
                     const tid = ($('ntId').value || '').trim().toLowerCase().replace(/[^a-z0-9_\-]/g, '');
                     const tName = ($('ntTitle').value || '').trim();
                     const tShort = ($('ntShort').value || '').trim();
@@ -9453,12 +9485,31 @@ const teb = $('topExportBackupBtn');
                                 localStorage.setItem('brhsHubLocal_' + tid, JSON.stringify(newPayload));
                             } catch (_) {}
                         } else {
+                            if (['admin','login','register','api','tournaments','users'].includes(tid)) throw new Error('This tournament link is reserved');
+                            const metaRef = F.doc(DB, 'tournaments', tid);
+                            const existingMeta = await F.getDoc(metaRef);
+                            if (existingMeta.exists()) throw new Error('This tournament link is already taken');
+                            if (!SUPER_ADMIN) {
+                                const mine = await F.getDocs(F.query(F.collection(DB, 'tournaments'), F.where('ownerUid', '==', CURRENT_USER.uid)));
+                                if (mine.size >= 3) throw new Error('Free limit reached: 3 tournaments');
+                            }
+                            await F.setDoc(metaRef, {
+                                name: tName, shortName: tShort, slug: tid, description: '', announcement: '',
+                                sport: newSport, format: 'custom', theme: 'gold', teamPrefix: '',
+                                visibility: isNewPrivate ? 'private' : 'public', status: 'active',
+                                ownerUid: CURRENT_USER.uid, featured: false,
+                                createdAt: Date.now(), updatedAt: Date.now()
+                            });
+                            CURRENT_OWNER_UID = CURRENT_USER.uid;
+                            ADMIN = true;
                             await F.setDoc(F.doc(DB, 'hub', tid), {
                                 json: JSON.stringify(newPayload),
                                 isPrivate: isNewPrivate,
+                                ownerUid: CURRENT_USER.uid,
                                 u: Date.now()
                             });
 
+                            if (SUPER_ADMIN) {
                             const regRef = F.doc(DB, 'hub', 'tournaments');
                             await F.runTransaction(DB, async tx => {
                                 const regSnap = await tx.get(regRef);
@@ -9472,6 +9523,7 @@ const teb = $('topExportBackupBtn');
                                 tx.set(regRef, { list: currentList, u: Date.now() });
                                 TOURNAMENTS = currentList;
                             });
+                            }
                         }
 
                         $('ntm').hidden = true;
@@ -9489,6 +9541,34 @@ const teb = $('topExportBackupBtn');
                 };
             }
 
+
+            const openMyTournaments = async () => {
+                if (!CURRENT_USER || !DB || !F) { toast('Organizer login required', false); return; }
+                $('myTournModal').hidden = false;
+                $('myTournList').innerHTML = '<p class="lgs">Loading…</p>';
+                try {
+                    const snap = await F.getDocs(F.query(F.collection(DB, 'tournaments'), F.where('ownerUid', '==', CURRENT_USER.uid)));
+                    if (snap.empty) {
+                        $('myTournList').innerHTML = '<p class="lgs">No tournaments yet. Create your first tournament.</p>';
+                        return;
+                    }
+                    $('myTournList').innerHTML = snap.docs.map(d => {
+                        const t = d.data();
+                        return '<button type="button" class="btn g2 my-tourn-open" data-tid="' + esc(d.id) + '" style="text-align:left;justify-content:flex-start">' + esc(t.name || d.id) + ' · ' + esc(t.visibility || 'public') + '</button>';
+                    }).join('');
+                    document.querySelectorAll('.my-tourn-open').forEach(b => b.onclick = () => { $('myTournModal').hidden = true; switchTournament(b.dataset.tid); });
+                } catch (er) {
+                    $('myTournList').innerHTML = '<p class="lgs">Could not load tournaments (' + esc(er.code || 'error') + ')</p>';
+                }
+            };
+            if ($('myTournBtn')) $('myTournBtn').onclick = openMyTournaments;
+            if ($('myTournCloseBtn')) $('myTournCloseBtn').onclick = () => { $('myTournModal').hidden = true; };
+            if ($('myTournNewBtn')) $('myTournNewBtn').onclick = () => {
+                if (!SUPER_ADMIN && CURRENT_USER && !CURRENT_USER.emailVerified) { toast('Verify your email before creating a tournament', false); return; }
+                $('myTournModal').hidden = true;
+                resetNewTournForm();
+                $('ntm').hidden = false;
+            };
             renderTournDropdown();
             renderAnnc();
             render();
