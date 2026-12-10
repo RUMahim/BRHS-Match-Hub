@@ -3874,8 +3874,6 @@
                     if (!Array.isArray(f)) return f;
                     const copy = [...f];
                     const mapLegacy = tok => {
-                        if (tok === 'C1') return 'A1';
-                        if (tok === 'C2') return 'B1';
                         if (tok === 'C3') return 'C1';
                         if (tok === 'C4') return 'D1';
                         if (tok === 'R1') return 'A2';
@@ -3888,6 +3886,16 @@
                     copy[2] = mapLegacy(copy[2]);
                     return copy;
                 });
+            }
+            function repairSeason3Fixtures(fxArr) {
+                const fx = normalizeFixtureKnockoutTokens(fxArr);
+                if (!Array.isArray(fx) || fx.length < 20) return fx;
+                const q = fx.slice(16, 20).map(f => Array.isArray(f) ? f[1] + '|' + f[2] : '');
+                if (q.join(',') === 'B1|B1,A1|B2,D1|A2,A1|D2') {
+                    const correct = [['B1','C2'],['C1','B2'],['D1','A2'],['A1','D2']];
+                    correct.forEach((pair, i) => { fx[16 + i] = [...fx[16 + i]]; fx[16 + i][1] = pair[0]; fx[16 + i][2] = pair[1]; });
+                }
+                return fx;
             }
             function rank(g) {
                 const groupKey = getGroupKeyByLetter(g) || g;
@@ -7583,7 +7591,7 @@ function hdr() {
                         const c = JSON.parse(cachedRaw);
                         R = c.R || {};
                         G = c.G || (tid === 'season3' ? DEFAULT_G : {});
-                        FX = normalizeFixtureKnockoutTokens(c.FX || (tid === 'season3' ? DEFAULT_FX : []));
+                        FX = tid === 'season3' ? repairSeason3Fixtures(c.FX || DEFAULT_FX) : normalizeFixtureKnockoutTokens(c.FX || []);
                         SQ = c.SQ || {};
                         TB = c.TB || {};
                         ANNC = c.annc !== undefined ? c.annc : (tid === 'season3' ? DEFAULT_ANNC : '');
@@ -7698,7 +7706,7 @@ function hdr() {
                                 if (st.G) G = st.G;
                                 else if (tid === 'season3') G = DEFAULT_G;
 
-                                if (st.FX) FX = normalizeFixtureKnockoutTokens(st.FX);
+                                if (st.FX) FX = tid === 'season3' ? repairSeason3Fixtures(st.FX) : normalizeFixtureKnockoutTokens(st.FX);
                                 else if (tid === 'season3') FX = DEFAULT_FX;
 
                                 if (st.name) TOURNAMENT_NAME = st.name;
@@ -8124,6 +8132,7 @@ function hdr() {
                                 if (parsed.SQ) remoteSQ = parsed.SQ;
                                 if (parsed.TB) remoteTB = parsed.TB;
                                 if (parsed.annc !== undefined) remoteANNC = parsed.annc;
+                                if (parsed.FX) remoteFX = tid === 'season3' ? repairSeason3Fixtures(parsed.FX) : normalizeFixtureKnockoutTokens(parsed.FX);
                             } catch (_) {}
                         }
                         // Atomically merge the specific match, group, squad, or tiebreaker changes
