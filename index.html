@@ -5091,6 +5091,11 @@ function renderBracket() {
                     const payload = {
                         version: '1.0',
                         tournament: (TOURNAMENT_NAME || 'EX BRHSIAN Football Festival Season 03'),
+                        name: TOURNAMENT_NAME,
+                        shortName: TOURNAMENT_SHORT,
+                        teamPrefix: TOURNAMENT_PREFIX,
+                        isPrivate: !!(TOURNAMENTS.find(t => t.id === CURRENT_TID) || {}).isPrivate,
+                        FX: FX,
                         exportedAt: new Date().toISOString(),
                         u: U0 || Date.now(),
                         R: R,
@@ -5151,13 +5156,17 @@ function renderBracket() {
                         const pv = snap();
                         R = data.R || R;
                         G = data.G || G;
+                        if (data.FX) FX = CURRENT_TID === 'season3' ? repairSeason3Fixtures(data.FX) : normalizeFixtureKnockoutTokens(data.FX);
+                        if (data.name) TOURNAMENT_NAME = data.name;
+                        if (data.shortName) TOURNAMENT_SHORT = data.shortName;
+                        if (data.teamPrefix !== undefined) TOURNAMENT_PREFIX = data.teamPrefix;
                         SQ = data.SQ || SQ;
                         TB = data.TB || TB;
                         if (data.annc !== undefined) ANNC = data.annc;
                         renderAnnc();
                         render();
-                        await persistChange({ restoreAll: data }, pv);
-                        toast('✓ Tournament backup restored successfully!', true);
+                        const ok = await persistChange({ restoreAll: data }, pv);
+                        toast(ok ? '✓ Tournament backup restored successfully!' : '✕ Backup was not saved', !!ok);
                     } catch (err) {
                         toast('✕ Could not read backup file (' + (err.message || 'error') + ')', false);
                     } finally {
@@ -8141,7 +8150,7 @@ function hdr() {
                     } catch (e) { console.warn('Cache save failed:', e); }
                     U0 = u;
                     hdr();
-                    return;
+                    return true;
                 }
                 try {
                     await F.runTransaction(DB, async (tx) => {
@@ -8213,6 +8222,7 @@ function hdr() {
                             remoteTB = {};
                         }
                         tx.set(docRef, {
+                            isPrivate: !!((TOURNAMENTS.find(t => t.id === tid) || {}).isPrivate),
                             json: JSON.stringify({
                                 name: remoteName,
                                 shortName: remoteShort,
@@ -8260,6 +8270,7 @@ function hdr() {
                             tx.set(regRef, { liveMatch: null }, { merge: true });
                         }
                     });
+                    return true;
                 } catch (e) {
                     console.warn('Transaction failed, reverting:', e);
                     try {
@@ -8271,6 +8282,7 @@ function hdr() {
                     } catch (_) {}
                     render();
                     toast(e.code === 'permission-denied' ? 'Not allowed. Log in as admin.' : '✕ Not saved (' + (e.code || 'error') + '). Try again.', false);
+                    return false;
                 }
             }
             async function initFb() {
@@ -9133,7 +9145,7 @@ const teb = $('topExportBackupBtn');
                                 docData.shortName = newShort;
                                 docData.archived = isArchived;
                                 docData.isPrivate = isPrivate;
-                                tx.set(docRef, { json: JSON.stringify(docData), u: Date.now() }, { merge: true });
+                                tx.set(docRef, { json: JSON.stringify(docData), isPrivate, u: Date.now() }, { merge: true });
 
                                 let currentList = [...TOURNAMENTS];
                                 if (regSnap.exists() && Array.isArray(regSnap.data().list)) {
@@ -9380,6 +9392,7 @@ const teb = $('topExportBackupBtn');
                         } else {
                             await F.setDoc(F.doc(DB, 'hub', tid), {
                                 json: JSON.stringify(newPayload),
+                                isPrivate: isNewPrivate,
                                 u: Date.now()
                             });
 
