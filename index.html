@@ -4268,18 +4268,18 @@
                 const pen = (d && r.sa == r.sb && w) ? '<div class="bk-pen">Penalties: ' + esc(w) + (r.ps ? ' (' + esc(r.ps) + ')' : '') + '</div>' : '';
                 return '<div id="bk_m' + n + '" class="bk-card' + (lv ? ' lv' : '') + (d ? ' done' : '') + '" data-n="' + n + '">'
                     + '<div class="bk-card-head">'
-                    + '<span class="bk-badge">' + stageLabel + ' · #' + String(n).padStart(2, '0') + '</span>'
-                    + '<span class="bk-time">' + f[3] + '</span>'
+                    + '<span class="bk-badge">' + esc(stageLabel) + ' · #' + String(n).padStart(2, '0') + '</span>'
+                    + '<span class="bk-time">' + esc(f[3] || '') + '</span>'
                     + (ht ? '<span class="tag ht">HT</span>' : lv ? '<span class="tag lvt">● LIVE</span>' : d ? '<span class="tag ft">FT</span>' : '')
                     + '<span class="bk-act" title="Share Match">↗</span>'
                     + '</div>'
                     + '<div class="bk-team-row' + (winA ? ' bk-win' : '') + '">'
                     + '<span class="bk-team-name">' + esc(a) + '</span>'
-                    + '<span class="bk-team-score">' + scA + '</span>'
+                    + '<span class="bk-team-score">' + esc(scA) + '</span>'
                     + '</div>'
                     + '<div class="bk-team-row' + (winB ? ' bk-win' : '') + '">'
                     + '<span class="bk-team-name">' + esc(b) + '</span>'
-                    + '<span class="bk-team-score">' + scB + '</span>'
+                    + '<span class="bk-team-score">' + esc(scB) + '</span>'
                     + '</div>'
                     + pen + ((r && r.nt) ? '<div class="bk-note">📝 ' + esc(r.nt) + '</div>' : '')
                     + (ADMIN ? '<button class="bk-edit-btn" data-n="' + n + '">' + (lv ? '✎ UPDATE LIVE' : d ? '✎ EDIT RESULT' : '+ ENTER RESULT') + '</button>' : '')
@@ -4862,7 +4862,7 @@ function renderBracket() {
                     Object.keys(G).forEach(g => {
                         const r = rank(g)
                           , dn = gDone(g);
-                        t += '<div class="gh">GROUP ' + g + (dn ? '<span class="tag">COMPLETE</span>' : '') + '</div><div class="sw"><table><tr><th>#</th><th>TEAM</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th></tr>' + r.map( (x, i) => '<tr' + (dn && i < 2 ? ' class="q"' : '') + '><td>' + (i + 1) + '</td><td><button type="button" class="sq-jump-btn" data-b="' + esc(x.t) + '" title="View ' + esc(teamDisp(x.t)) + ' Squad">' + esc(teamDisp(x.t)) + ' <span class="sq-jump-icon">↗</span></button>' + (dn && i < 2 ? '<span class="q-badge" title="Qualified">Q</span>' : '') + '</td><td>' + x.p + '</td><td>' + x.w + '</td><td>' + x.d + '</td><td>' + x.l + '</td><td>' + x.gf + '</td><td>' + x.ga + '</td><td>' + (x.gf - x.ga > 0 ? '+' : '') + (x.gf - x.ga) + '</td><td>' + x.pt + '</td></tr>').join('') + '</table></div>';
+                        t += '<div class="gh">GROUP ' + esc(g) + (dn ? '<span class="tag">COMPLETE</span>' : '') + '</div><div class="sw"><table><tr><th>#</th><th>TEAM</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th></tr>' + r.map( (x, i) => '<tr' + (dn && i < 2 ? ' class="q"' : '') + '><td>' + (i + 1) + '</td><td><button type="button" class="sq-jump-btn" data-b="' + esc(x.t) + '" title="View ' + esc(teamDisp(x.t)) + ' Squad">' + esc(teamDisp(x.t)) + ' <span class="sq-jump-icon">↗</span></button>' + (dn && i < 2 ? '<span class="q-badge" title="Qualified">Q</span>' : '') + '</td><td>' + x.p + '</td><td>' + x.w + '</td><td>' + x.d + '</td><td>' + x.l + '</td><td>' + x.gf + '</td><td>' + x.ga + '</td><td>' + (x.gf - x.ga > 0 ? '+' : '') + (x.gf - x.ga) + '</td><td>' + x.pt + '</td></tr>').join('') + '</table></div>';
                         const tieInfo = dn ? getGroupTie(g) : null;
                         const tb = TB && TB[g];
                         if (tb) {
@@ -4886,32 +4886,32 @@ function renderBracket() {
                             const isMulti = tieInfo && tieInfo.type === 'multi';
                             const is2Team = tieInfo && (tieInfo.type === '1v2' || tieInfo.type === '2v3');
                             t += '<div style="margin-top:8px;background:#FFFFFF;border:1px dashed #C9A227;border-radius:10px;padding:12px">'
-                                + '<div style="font:800 11px Montserrat;color:var(--gold);letter-spacing:.12em;text-transform:uppercase">⚽ TIEBREAKER & RANK CONTROL (GROUP ' + g + ')</div>';
+                                + '<div style="font:800 11px Montserrat;color:var(--gold);letter-spacing:.12em;text-transform:uppercase">⚽ TIEBREAKER & RANK CONTROL (GROUP ' + esc(g) + ')</div>';
                             
                             if (is2Team) {
                                 const t1 = tieInfo.teams[0], t2 = tieInfo.teams[1];
                                 const tLbl = tieInfo.type === '2v3' ? '2nd vs 3rd (Qualification Spot)' : '1st vs 2nd (Champion vs Runner-up)';
                                 t += '<div style="font-size:11px;color:var(--mut);margin:4px 0 8px">Shootout between <b>' + esc(teamDisp(t1)) + '</b> and <b>' + esc(teamDisp(t2)) + '</b> [' + tLbl + ']:</div>'
                                     + '<div class="two">'
-                                    + '<label>Shootout Winner<select class="tb-sel" data-g="' + g + '"><option value="">-- Select Winner --</option><option value="' + esc(t1) + '"' + (tb && tb.winner === t1 ? ' selected' : '') + '>BRHS ' + esc(t1) + '</option><option value="' + esc(t2) + '"' + (tb && tb.winner === t2 ? ' selected' : '') + '>BRHS ' + esc(t2) + '</option></select></label>'
-                                    + '<label>Shootout Score (optional)<input class="tb-score" data-g="' + g + '" placeholder="e.g. 4 - 3" value="' + esc((tb && tb.score) || '') + '"></label>'
+                                    + '<label>Shootout Winner<select class="tb-sel" data-g="' + esc(g) + '"><option value="">-- Select Winner --</option><option value="' + esc(t1) + '"' + (tb && tb.winner === t1 ? ' selected' : '') + '>BRHS ' + esc(t1) + '</option><option value="' + esc(t2) + '"' + (tb && tb.winner === t2 ? ' selected' : '') + '>BRHS ' + esc(t2) + '</option></select></label>'
+                                    + '<label>Shootout Score (optional)<input class="tb-score" data-g="' + esc(g) + '" placeholder="e.g. 4 - 3" value="' + esc((tb && tb.score) || '') + '"></label>'
                                     + '</div>'
-                                    + '<button type="button" class="btn tb-save-btn" data-g="' + g + '" style="margin-top:6px;width:100%;min-height:36px;font-size:11px">SAVE SHOOTOUT RESULT</button>';
+                                    + '<button type="button" class="btn tb-save-btn" data-g="' + esc(g) + '" style="margin-top:6px;width:100%;min-height:36px;font-size:11px">SAVE SHOOTOUT RESULT</button>';
                             }
 
                             // Manual Top 2 Selector (Always available for 3/4-team ties or committee override)
                             t += '<div style="margin-top:' + (is2Team ? '12px' : '4px') + ';padding-top:' + (is2Team ? '10px;border-top:1px dashed rgba(201,162,39,.25)' : '0') + '">'
                                 + '<div style="font:700 10px Montserrat;color:var(--gold2);letter-spacing:.08em;margin-bottom:6px;text-transform:uppercase">✎ ' + (isMulti ? 'Select Top 2 (টসে/লটারি/কমিটির সিদ্ধান্ত অনুযায়ী)' : 'Or Manually Select Top 2 Teams') + ':</div>'
                                 + '<div class="two">'
-                                + '<label>Qualified #1 (Champion)<select class="tb-c-sel" data-g="' + g + '"><option value="">-- Select #1 --</option>' + allGTeams.map(tm => '<option value="' + esc(tm) + '"' + (tb && tb.c === tm ? ' selected' : '') + '>BRHS ' + esc(tm) + '</option>').join('') + '</select></label>'
-                                + '<label>Qualified #2 (Runner-up)<select class="tb-r-sel" data-g="' + g + '"><option value="">-- Select #2 --</option>' + allGTeams.map(tm => '<option value="' + esc(tm) + '"' + (tb && tb.r === tm ? ' selected' : '') + '>BRHS ' + esc(tm) + '</option>').join('') + '</select></label>'
+                                + '<label>Qualified #1 (Champion)<select class="tb-c-sel" data-g="' + esc(g) + '"><option value="">-- Select #1 --</option>' + allGTeams.map(tm => '<option value="' + esc(tm) + '"' + (tb && tb.c === tm ? ' selected' : '') + '>BRHS ' + esc(tm) + '</option>').join('') + '</select></label>'
+                                + '<label>Qualified #2 (Runner-up)<select class="tb-r-sel" data-g="' + esc(g) + '"><option value="">-- Select #2 --</option>' + allGTeams.map(tm => '<option value="' + esc(tm) + '"' + (tb && tb.r === tm ? ' selected' : '') + '>BRHS ' + esc(tm) + '</option>').join('') + '</select></label>'
                                 + '</div>'
-                                + '<label style="margin-top:6px">Deciding Note (optional)<input class="tb-note" data-g="' + g + '" placeholder="e.g. Won Toss / Lottery / Mini-shootout" value="' + esc((tb && !tb.winner && tb.score) || '') + '"></label>'
-                                + '<button type="button" class="btn tb-save-manual-btn" data-g="' + g + '" style="margin-top:6px;width:100%;min-height:36px;font-size:11px">SAVE QUALIFIED TEAMS</button>'
+                                + '<label style="margin-top:6px">Deciding Note (optional)<input class="tb-note" data-g="' + esc(g) + '" placeholder="e.g. Won Toss / Lottery / Mini-shootout" value="' + esc((tb && !tb.winner && tb.score) || '') + '"></label>'
+                                + '<button type="button" class="btn tb-save-manual-btn" data-g="' + esc(g) + '" style="margin-top:6px;width:100%;min-height:36px;font-size:11px">SAVE QUALIFIED TEAMS</button>'
                                 + '</div>';
 
                             if (tb) {
-                                t += '<button type="button" class="btn g2 tb-clear-btn" data-g="' + g + '" style="margin-top:8px;width:100%;min-height:34px;font-size:11px">CLEAR TIEBREAKER</button>';
+                                t += '<button type="button" class="btn g2 tb-clear-btn" data-g="' + esc(g) + '" style="margin-top:8px;width:100%;min-height:34px;font-size:11px">CLEAR TIEBREAKER</button>';
                             }
                             t += '</div>';
                         }
@@ -5131,6 +5131,9 @@ function renderBracket() {
                 if (data.FX !== undefined && (!Array.isArray(data.FX) || data.FX.length > 500 || data.FX.some(f => !Array.isArray(f) || f.length < 3 || f.some(v => typeof v !== 'string' && typeof v !== 'number')))) return false;
                 if (Object.values(data.G).some(v => !Array.isArray(v) || v.some(t => typeof t !== 'string'))) return false;
                 if ((data.SQ !== undefined && !obj(data.SQ)) || (data.TB !== undefined && !obj(data.TB))) return false;
+                if (data.SQ && Object.values(data.SQ).some(v => !Array.isArray(v) || v.some(t => typeof t !== 'string'))) return false;
+                if (['name','shortName','teamPrefix','annc'].some(k => data[k] !== undefined && typeof data[k] !== 'string')) return false;
+                if (data.isPrivate !== undefined && typeof data.isPrivate !== 'boolean') return false;
                 return Object.values(data.R).every(r => obj(r) && ['sa','sb'].every(k => r[k] === undefined || (Number.isFinite(+r[k]) && +r[k] >= 0 && +r[k] <= 99)));
             }
             function handleBackupFile(e) {
@@ -5205,8 +5208,8 @@ function renderBracket() {
                 const saveBtn = e.target.closest('.tb-save-btn');
                 if (saveBtn && ADMIN) {
                     const g = saveBtn.dataset.g;
-                    const sel = document.querySelector('.tb-sel[data-g="' + g + '"]');
-                    const scInp = document.querySelector('.tb-score[data-g="' + g + '"]');
+                    const sel = document.querySelector('.tb-sel[data-g="' + esc(g) + '"]');
+                    const scInp = document.querySelector('.tb-score[data-g="' + esc(g) + '"]');
                     if (!sel || !sel.value) {
                         toast('Please select the shootout winner', false);
                         return;
@@ -5227,9 +5230,9 @@ function renderBracket() {
                 const manualBtn = e.target.closest('.tb-save-manual-btn');
                 if (manualBtn && ADMIN) {
                     const g = manualBtn.dataset.g;
-                    const cSel = document.querySelector('.tb-c-sel[data-g="' + g + '"]');
-                    const rSel = document.querySelector('.tb-r-sel[data-g="' + g + '"]');
-                    const noteInp = document.querySelector('.tb-note[data-g="' + g + '"]');
+                    const cSel = document.querySelector('.tb-c-sel[data-g="' + esc(g) + '"]');
+                    const rSel = document.querySelector('.tb-r-sel[data-g="' + esc(g) + '"]');
+                    const noteInp = document.querySelector('.tb-note[data-g="' + esc(g) + '"]');
                     if (!cSel || !cSel.value || !rSel || !rSel.value) {
                         toast('Please select both #1 Champion and #2 Runner-up', false);
                         return;
@@ -7635,8 +7638,9 @@ function hdr() {
                         TOURNAMENT_PREFIX = '';
                         U0 = 0;
                     } else if (cachedRaw) {
-                        DATA_READY = true;
                         const c = JSON.parse(cachedRaw);
+                        if (!validBackup({ R: c.R || {}, G: c.G || {}, FX: c.FX, SQ: c.SQ, TB: c.TB, name: c.name, shortName: c.shortName, teamPrefix: c.teamPrefix, annc: c.annc })) throw new Error('Invalid cached tournament data');
+                        DATA_READY = true;
                         R = c.R || {};
                         G = c.G || (tid === 'season3' ? DEFAULT_G : {});
                         FX = tid === 'season3' ? repairSeason3Fixtures(c.FX || DEFAULT_FX) : normalizeFixtureKnockoutTokens(c.FX || []);
@@ -7698,10 +7702,11 @@ function hdr() {
 
                 unsubTournDoc = F.onSnapshot(F.doc(DB, 'hub', tid), s => {
                     if (tid !== CURRENT_TID) return;
-                    DATA_READY = true;
                     if (s.exists()) {
                         try {
                             const st = JSON.parse(s.data().json);
+                            if (!validBackup({ R: st.R || {}, G: st.G || {}, FX: st.FX, SQ: st.SQ, TB: st.TB, name: st.name, shortName: st.shortName, teamPrefix: st.teamPrefix, annc: st.annc })) throw new Error('Invalid tournament data');
+                            DATA_READY = true;
                             if (tid === 'friendlies') {
                                 const frMatches = [];
                                 const newR = {};
@@ -7790,6 +7795,7 @@ function hdr() {
                             } catch (_) {}
                         } catch (e) { console.warn('Cache save failed:', e); }
                     } else if (tid === 'season3') {
+                        DATA_READY = true;
                         G = DEFAULT_G;
                         FX = DEFAULT_FX;
                         TOURNAMENT_NAME = DEFAULT_TOURNAMENT_NAME;
@@ -8219,17 +8225,20 @@ function hdr() {
                             if (backup.FX) remoteFX = backup.FX;
                             if (backup.SQ) remoteSQ = backup.SQ;
                             if (backup.TB) remoteTB = backup.TB;
+                            if (backup.annc !== undefined) remoteANNC = backup.annc;
+                            if (backup.name) remoteName = backup.name;
+                            if (backup.shortName) remoteShort = backup.shortName;
                         }
                         if (tid === 'friendlies') {
                             remoteG = {};
                             remoteTB = {};
                         }
                         tx.set(docRef, {
-                            isPrivate: !!((TOURNAMENTS.find(t => t.id === tid) || {}).isPrivate),
+                            isPrivate: (change && change.restoreAll && typeof change.restoreAll.isPrivate === 'boolean') ? change.restoreAll.isPrivate : !!((TOURNAMENTS.find(t => t.id === tid) || {}).isPrivate),
                             json: JSON.stringify({
                                 name: remoteName,
                                 shortName: remoteShort,
-                                teamPrefix: (tid === 'season3' ? 'BRHS ' : (TOURNAMENT_PREFIX || '')),
+                                teamPrefix: (change && change.restoreAll && change.restoreAll.teamPrefix !== undefined) ? change.restoreAll.teamPrefix : (tid === 'season3' ? 'BRHS ' : (TOURNAMENT_PREFIX || '')),
                                 FX: remoteFX,
                                 R: remoteR,
                                 G: remoteG,
