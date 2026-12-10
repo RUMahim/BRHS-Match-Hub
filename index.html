@@ -3848,6 +3848,7 @@
               , AU = null;
 
             const done = n => !!(R[n] && R[n].done);
+            const isPlaceholderPlayer = p => /^(og|o\.g\.|own goal|-)$/i.test(String(p || '').trim());
             function parse(t) {
                 return t.split(',').map(x => x.trim()).filter(x => x && !/^(og|o\.g\.|own goal|-)$/i.test(x)).map(x => {
                     const m = x.match(/^(.*?)\s*(\d+)?$/);
@@ -4425,7 +4426,7 @@ function renderBracket() {
                         }
                     });
                 });
-                return Object.keys(players).sort((a, b) => a.localeCompare(b));
+                return Object.keys(players).filter(p => !isPlaceholderPlayer(p)).sort((a, b) => a.localeCompare(b));
             }
 
             function getBatchStats(batch) {
@@ -4772,6 +4773,7 @@ function renderBracket() {
                     goals += r.sa + r.sb;
                     [['a', r.ga, r.aa], ['b', r.gb, r.ab]].forEach( ([s,g,asst]) => {
                         (g || []).forEach( ([p,c]) => {
+                            if (isPlaceholderPlayer(p)) return;
                             const t = nm(n, s);
                             const k = t.trim().toLowerCase() + '::' + p.trim().toLowerCase();
                             const obj = (P[k] || (P[k] = {
@@ -5828,6 +5830,7 @@ function renderBracket() {
                         if (!done(n)) return;
                         const r = R[n];
                         [['a', r.ga], ['b', r.gb]].forEach(([s, g]) => (g || []).forEach(([p, c]) => {
+                            if (isPlaceholderPlayer(p)) return;
                             const t = nm(n, s);
                             const k = t.trim().toLowerCase() + '::' + p.trim().toLowerCase();
                             (P[k] || (P[k] = {
